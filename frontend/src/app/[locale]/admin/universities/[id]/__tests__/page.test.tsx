@@ -11,11 +11,12 @@ import { useRouter } from "next/navigation";
 // Mocks
 jest.mock("@/hooks/admin/useAdminUniversities");
 jest.mock("@/hooks/useAdminSession");
-jest.mock("@/lib/adminFetch");
+jest.mock("@/lib/adminFetch", () => ({ ...jest.requireActual("@/lib/adminFetch"), adminMutate: jest.fn() }));
 jest.mock("@tanstack/react-query", () => ({
   useQueryClient: jest.fn(),
 }));
 jest.mock("next/navigation", () => ({
+  useParams: () => ({ id: "uni-1" }),
   useRouter: jest.fn(),
 }));
 jest.mock("next-intl", () => {
@@ -25,6 +26,7 @@ jest.mock("next-intl", () => {
     useLocale: () => "de",
   };
 });
+jest.mock("@/components/admin/SemesterCalendars", () => ({ SemesterCalendars: () => null }));
 jest.mock("@/components/admin/DeleteDialog", () => ({
   DeleteDialog: ({ open, onConfirm, onClose }: any) => {
     if (!open) return null;
@@ -69,7 +71,12 @@ const mockMessages = {
         typ: "Typ",
         fh: "FH",
         uni: "Uni",
+        domains: "Domains",
+        domainsHint: "Hint",
+        importformat: "Format",
+        importformatHint: "Hint",
       },
+      calendar: { title: "Semesters" },
       facultyForm: {
         createTitle: "Create Faculty",
         name: "Name",
@@ -103,6 +110,8 @@ const mockUniversity = {
   stadt: "Hannover",
   bundesland: "Niedersachsen",
   typ: "FH",
+  email_domains: ["stud.example.org"],
+  importformat: null,
   faculties: [
     { id: "fac-1", name: "Fakultät 1", kuerzel: "F1" }
   ]
@@ -122,7 +131,7 @@ describe("AdminUniversityDetailPage", () => {
   const renderPage = () => {
     return render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminUniversityDetailPage params={{ id: "uni-1" }} />
+        <AdminUniversityDetailPage />
       </NextIntlClientProvider>
     );
   };
@@ -131,7 +140,7 @@ describe("AdminUniversityDetailPage", () => {
     (useAdminUniversity as jest.Mock).mockReturnValue({ data: null, isLoading: true, error: null });
     const { container, rerender } = render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminUniversityDetailPage params={{ id: "uni-1" }} />
+        <AdminUniversityDetailPage />
       </NextIntlClientProvider>
     );
     expect(container.querySelector(".animate-spin")).toBeInTheDocument();
@@ -139,7 +148,7 @@ describe("AdminUniversityDetailPage", () => {
     (useAdminUniversity as jest.Mock).mockReturnValue({ data: null, isLoading: false, error: true });
     rerender(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminUniversityDetailPage params={{ id: "uni-1" }} />
+        <AdminUniversityDetailPage />
       </NextIntlClientProvider>
     );
     expect(screen.getByText("Uni not found")).toBeInTheDocument();
@@ -154,6 +163,8 @@ describe("AdminUniversityDetailPage", () => {
         stadt: "Hannover",
         bundesland: "Niedersachsen",
         typ: "FH",
+        email_domains: ["stud.example.org"],
+        importformat: null,
         faculties: [
           { id: "fac-1", name: "Fakultät IV", kuerzel: "F4" }
         ]
@@ -177,6 +188,8 @@ describe("AdminUniversityDetailPage", () => {
         stadt: "H",
         bundesland: "N",
         typ: "FH",
+        email_domains: ["stud.example.org"],
+        importformat: null,
         faculties: []
       },
       isLoading: false,
@@ -195,18 +208,18 @@ describe("AdminUniversityDetailPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     
     await waitFor(() => {
-      expect(screen.getByText("Save failed")).toBeInTheDocument();
-      expect(screen.getByText("Save failed")).toHaveClass("text-red-500");
+      expect(screen.getByRole("alert")).toHaveTextContent("Save failed");
     });
 
     // Happy Path (Change type to Uni and save)
     (adminMutate as jest.Mock).mockResolvedValueOnce({});
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "Uni" } });
+    fireEvent.change(screen.getByLabelText("Domains"), { target: { value: "stud.example.org, example.org" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => {
       expect(adminMutate).toHaveBeenCalledWith("universities/uni-1", "PATCH", {
-        body: { name: "HsH", kuerzel: "H", stadt: "H", bundesland: "N", typ: "Uni" }
+        body: { name: "HsH", kuerzel: "H", stadt: "H", bundesland: "N", typ: "Uni", importformat: null, email_domains: ["stud.example.org", "example.org"] }
       });
       expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["admin-university", "uni-1"] });
       expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["admin-universities"] });
@@ -218,7 +231,7 @@ describe("AdminUniversityDetailPage", () => {
 
   it("handles adding a faculty", async () => {
     (useAdminUniversity as jest.Mock).mockReturnValue({
-      data: { id: "uni-1", faculties: [] },
+      data: { id: "uni-1", email_domains: [], importformat: null, faculties: [] },
       isLoading: false,
       error: null
     });
@@ -250,7 +263,7 @@ describe("AdminUniversityDetailPage", () => {
 
   it("handles deleting a faculty", async () => {
     (useAdminUniversity as jest.Mock).mockReturnValue({
-      data: { id: "uni-1", faculties: [{ id: "fac-1", name: "Fakultät 1", kuerzel: "F1" }] },
+      data: { id: "uni-1", email_domains: [], importformat: null, faculties: [{ id: "fac-1", name: "Fakultät 1", kuerzel: "F1" }] },
       isLoading: false,
       error: null
     });
@@ -269,7 +282,7 @@ describe("AdminUniversityDetailPage", () => {
 
   it("prevents deleting university if faculties exist", () => {
     (useAdminUniversity as jest.Mock).mockReturnValue({
-      data: { id: "uni-1", faculties: [{ id: "fac-1" }] },
+      data: { id: "uni-1", email_domains: [], importformat: null, faculties: [{ id: "fac-1" }] },
       isLoading: false,
       error: null
     });
@@ -282,7 +295,7 @@ describe("AdminUniversityDetailPage", () => {
 
   it("allows deleting university if no faculties exist", async () => {
     (useAdminUniversity as jest.Mock).mockReturnValue({
-      data: { id: "uni-1", name: "Test Uni", faculties: [] },
+      data: { id: "uni-1", name: "Test Uni", email_domains: [], importformat: null, faculties: [] },
       isLoading: false,
       error: null
     });
@@ -317,14 +330,14 @@ describe("AdminUniversityDetailPage", () => {
   it("handles security guard (expired session)", () => {
     (useAdminSession as jest.Mock).mockReturnValue({ token: null, isActive: false });
     (useAdminUniversity as jest.Mock).mockReturnValue({
-      data: { id: "uni-1", faculties: [{ id: "fac-1" }] },
+      data: { id: "uni-1", email_domains: [], importformat: null, faculties: [{ id: "fac-1" }] },
       isLoading: false,
       error: null
     });
 
     const { rerender } = render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminUniversityDetailPage params={{ id: "uni-1" }} />
+        <AdminUniversityDetailPage />
       </NextIntlClientProvider>
     );
 
@@ -333,13 +346,13 @@ describe("AdminUniversityDetailPage", () => {
 
     // Without faculties: delete uni button should be disabled
     (useAdminUniversity as jest.Mock).mockReturnValue({
-      data: { id: "uni-1", faculties: [] },
+      data: { id: "uni-1", email_domains: [], importformat: null, faculties: [] },
       isLoading: false,
       error: null
     });
     rerender(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminUniversityDetailPage params={{ id: "uni-1" }} />
+        <AdminUniversityDetailPage />
       </NextIntlClientProvider>
     );
 

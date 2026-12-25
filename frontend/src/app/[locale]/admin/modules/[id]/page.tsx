@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Trash2 } from "lucide-react";
@@ -16,7 +17,7 @@ import type { AdminModule, AdminPrerequisite } from "@/types/admin";
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border bg-card p-4 sm:p-5">
+    <div className="rounded-xl border bg-card shadow-sm p-4 sm:p-5">
       <h2 className="text-sm font-semibold mb-3">{title}</h2>
       {children}
     </div>
@@ -60,10 +61,8 @@ const EMPTY_PREREQ = {
   required_semesters: "",
 };
 
-interface Props { params: { id: string } }
-
-export default function AdminModuleDetailPage({ params }: Props) {
-  const { id } = params;
+export default function AdminModuleDetailPage() {
+  const { id } = useParams<{ id: string }>();
   const t = useTranslations("admin.modules");
   const tp = useTranslations("admin.prerequisites");
   const tc = useTranslations("admin.common");

@@ -1,7 +1,7 @@
 {
   "name": "StudyNexus",
   "short_name": "StudyNexus",
-  "description": "Gamified Study and Collaboration Platform",
+  "description": "Dein Studium an einem Ort",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

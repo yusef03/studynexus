@@ -6,6 +6,7 @@
   :root {
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
     --primary: 246 100% 66%;
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
@@ -19,25 +20,28 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 246 100% 66%;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
+    color-scheme: light;
   }
 
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-    --primary: 246 100% 66%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --card: 222.2 60% 7.5%;
+    --primary: 246 100% 72%;
+    --primary-foreground: 210 40% 98%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 246 100% 66%;
+    color-scheme: dark;
   }
 }
 

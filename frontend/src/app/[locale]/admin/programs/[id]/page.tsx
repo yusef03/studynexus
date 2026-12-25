@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -17,7 +17,7 @@ import type { AdminProgram, AdminExamReg } from "@/types/admin";
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border bg-card p-4 sm:p-5">
+    <div className="rounded-xl border bg-card shadow-sm p-4 sm:p-5">
       <h2 className="text-sm font-semibold mb-3">{title}</h2>
       {children}
     </div>
@@ -33,10 +33,8 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-interface Props { params: { id: string } }
-
-export default function AdminProgramDetailPage({ params }: Props) {
-  const { id } = params;
+export default function AdminProgramDetailPage() {
+  const { id } = useParams<{ id: string }>();
   const t = useTranslations("admin.programs");
   const tc = useTranslations("admin.common");
   const locale = useLocale();

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,11 +12,8 @@ import { useAdminSession } from "@/hooks/useAdminSession";
 import { adminMutate } from "@/lib/adminFetch";
 import { DeleteDialog } from "@/components/admin/DeleteDialog";
 import { Button } from "@/components/ui/button";
+import { semesterLabel } from "@/lib/semesterUtils";
 import type { AdminUserDetail } from "@/types/admin";
-
-interface Props {
-  params: { id: string };
-}
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -29,7 +26,7 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border bg-card p-4 sm:p-5 space-y-1">
+    <div className="rounded-xl border bg-card shadow-sm p-4 sm:p-5 space-y-1">
       <h2 className="text-sm font-semibold mb-3">{title}</h2>
       {children}
     </div>
@@ -69,8 +66,8 @@ function Toggle({
   );
 }
 
-export default function AdminUserDetailPage({ params }: Props) {
-  const { id } = params;
+export default function AdminUserDetailPage() {
+  const { id } = useParams<{ id: string }>();
   const t = useTranslations("admin.users.detail");
   const router = useRouter();
   const currentLocale = useLocale();
@@ -88,7 +85,6 @@ export default function AdminUserDetailPage({ params }: Props) {
   const [notesMsg, setNotesMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [resetLoading, setResetLoading] = useState(false);
   const [resetMsg, setResetMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [generatedPassword, setGeneratedPassword] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -126,13 +122,9 @@ export default function AdminUserDetailPage({ params }: Props) {
     if (!adminToken) return;
     setResetLoading(true);
     setResetMsg(null);
-    setGeneratedPassword(null);
     try {
-      const data = await adminMutate<{ detail: string; new_password?: string }>(`users/${id}/reset-password`, "POST", { adminToken });
+      await adminMutate(`users/${id}/reset-password`, "POST", { adminToken });
       setResetMsg({ ok: true, text: t("resetPasswordSuccess") });
-      if (data.new_password) {
-        setGeneratedPassword(data.new_password);
-      }
     } catch {
       setResetMsg({ ok: false, text: t("resetPasswordError") });
     } finally {
@@ -217,7 +209,7 @@ export default function AdminUserDetailPage({ params }: Props) {
       <SectionCard title={t("studySection")}>
         <dl>
           <InfoRow label={t("program")} value={user.program_name} />
-          <InfoRow label={t("startSem")} value={user.start_semester} />
+          <InfoRow label={t("startSem")} value={user.start_semester && semesterLabel(user.start_semester, currentLocale)} />
           <InfoRow label={t("totalModules")} value={user.total_modules} />
           <InfoRow label={t("passedModules")} value={user.passed_modules} />
           <InfoRow label={t("ects")} value={user.erreichte_ects} />
@@ -225,7 +217,7 @@ export default function AdminUserDetailPage({ params }: Props) {
       </SectionCard>
 
       {/* Toggles */}
-      <SectionCard title="Account-Status">
+      <SectionCard title={t("statusSection")}>
         <div>
           <Toggle
             label={t("toggleActive")}
@@ -301,17 +293,6 @@ export default function AdminUserDetailPage({ params }: Props) {
               ) : t("resetPassword")}
             </Button>
           </div>
-          
-          {generatedPassword && (
-            <div className="p-3 rounded-md border border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/10">
-              <p className="text-sm font-medium text-green-800 dark:text-green-300">
-                Neues Passwort generiert (wird nur einmalig angezeigt):
-              </p>
-              <code className="mt-2 block w-fit font-mono bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-100 px-3 py-1.5 rounded text-lg select-all">
-                {generatedPassword}
-              </code>
-            </div>
-          )}
 
           {/* Delete user */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 p-3 rounded-md border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10">

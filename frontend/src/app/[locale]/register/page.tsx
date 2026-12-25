@@ -1,28 +1,13 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { RegisterForm } from "@/components/auth/RegisterForm";
-import { Logo } from "@/components/ui/Logo";
-import { PartnerBadge } from "@/components/ui/PartnerBadge";
 
-export default function RegisterPage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
-  const t = useTranslations("auth");
-
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations("auth.register");
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <Logo className="h-24 w-auto mx-auto mb-6" />
-        <div className="text-center space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{t("register.title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("register.subtitle")}</p>
-        </div>
-
-        <RegisterForm locale={locale} />
-
-        <PartnerBadge />
-      </div>
-    </main>
+    <AuthShell locale={locale} title={t("title")} subtitle={t("subtitle")}>
+      <RegisterForm locale={locale} />
+    </AuthShell>
   );
 }

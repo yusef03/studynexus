@@ -9,9 +9,13 @@ import { useRouter } from "next/navigation";
 
 // Mocks
 jest.mock("@/hooks/admin/useAdminPrograms");
+jest.mock("@/hooks/admin/useAdminFaculties", () => ({
+  useAdminFaculties: () => ({ data: [{ id: "fac-2", name: "Design" }], isLoading: false }),
+}));
 jest.mock("@/lib/adminFetch");
 jest.mock("@tanstack/react-query", () => ({
   useQueryClient: jest.fn(),
+  useQuery: jest.fn(() => ({ data: undefined, isLoading: false })),
 }));
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(),
@@ -170,7 +174,7 @@ describe("AdminProgramsPage", () => {
     await user.type(numberInputs[0], "6");
     await user.clear(numberInputs[1]); // ects
     await user.type(numberInputs[1], "180");
-    await user.type(screen.getByPlaceholderText("Faculty ID PH"), "fac-2");
+    await user.selectOptions(screen.getByRole("combobox"), "fac-2");
 
     // Submit
     fireEvent.click(screen.getByRole("button", { name: "Create" }));

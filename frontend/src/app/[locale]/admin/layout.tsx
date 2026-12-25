@@ -1,52 +1,26 @@
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { BACKEND, bearerHeaders } from "@/lib/backend";
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminMobileHeader } from "@/components/admin/AdminMobileHeader";
 import { AdminSessionBanner } from "@/components/admin/AdminSessionBanner";
+import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { backendGet, sitzungstoken } from "@/lib/backend";
+import type { User } from "@/types/user";
 
 interface Props {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-async function fetchAdminName(token: string): Promise<string | undefined> {
-  try {
-    const res = await fetch(`${BACKEND}/admin/me`, {
-      headers: bearerHeaders(token),
-      cache: "no-store",
-    });
-    if (!res.ok) return undefined;
-    const data = await res.json();
-    return data.full_name ?? data.email ?? undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-export default async function AdminLayout({ children, params: { locale } }: Props) {
-  const cookieStore = cookies();
-  const tokenCookie = cookieStore.get("access_token");
-  if (!tokenCookie) redirect(`/${locale}/login`);
-
-  const adminName = await fetchAdminName(tokenCookie.value);
+export default async function AdminLayout({ children, params }: Props) {
+  const { locale } = await params;
+  const { daten: admin } = await backendGet<User>("admin/me", await sitzungstoken(locale));
+  const adminName = admin?.full_name ?? admin?.email;
 
   return (
     <div className="flex min-h-screen bg-background">
-      {/* Desktop sidebar */}
       <AdminSidebar locale={locale} adminName={adminName} />
-
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile header with hamburger + slide drawer */}
+      <div className="flex min-w-0 flex-1 flex-col">
         <AdminMobileHeader locale={locale} adminName={adminName} />
-
-        {/* Session warning / info banner */}
         <AdminSessionBanner locale={locale} />
-
-        {/* Page content */}
-        <main className="flex-1 overflow-y-auto">
-          {children}
-        </main>
+        <main className="flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>
   );

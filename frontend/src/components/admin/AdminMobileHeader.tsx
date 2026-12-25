@@ -34,9 +34,6 @@ export function AdminMobileHeader({ locale, adminName }: Props) {
   const { isActive, isExpiringSoon, secondsLeft } = useAdminSession();
   const [open, setOpen] = useState(false);
 
-  // Close drawer on route change
-  useEffect(() => { setOpen(false); }, [pathname]);
-
   // Prevent body scroll when drawer is open
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -120,6 +117,7 @@ export function AdminMobileHeader({ locale, adminName }: Props) {
               <Link
                 key={href}
                 href={href}
+                onClick={() => setOpen(false)}
                 className={cn(
                   "flex items-center gap-3 px-3 py-3 rounded-md text-sm font-medium transition-colors",
                   active

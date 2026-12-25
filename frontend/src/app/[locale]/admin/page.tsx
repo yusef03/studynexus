@@ -12,7 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { KPICard } from "@/components/admin/KPICard";
 import { GrowthChart } from "@/components/admin/GrowthChart";
 import { useAdminSession } from "@/hooks/useAdminSession";
@@ -41,11 +41,8 @@ interface GrowthData {
   total: number;
 }
 
-interface Props {
-  params: { locale: string };
-}
-
-export default function AdminDashboardPage({ params: { locale } }: Props) {
+export default function AdminDashboardPage() {
+  const locale = useLocale();
   const t = useTranslations("admin.dashboard");
   const { token } = useAdminSession();
   const [stats, setStats] = useState<AdminStats | null>(null);
@@ -110,7 +107,7 @@ export default function AdminDashboardPage({ params: { locale } }: Props) {
       </div>
 
       {/* Growth Chart */}
-      <div className="rounded-lg border bg-card p-4 sm:p-5 space-y-4">
+      <div className="rounded-xl border bg-card shadow-sm p-4 sm:p-5 space-y-4">
         <div>
           <h2 className="text-sm font-semibold">{t("growth.title")}</h2>
           <p className="text-xs text-muted-foreground">

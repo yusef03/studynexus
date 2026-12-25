@@ -1,82 +1,44 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { screen } from "@testing-library/react";
 import { StatsCard } from "../StatsCard";
+import { mockApi } from "@/test/fixtures";
+import { renderApp } from "@/test/render";
+import type { StatsResponse } from "@/types/study";
 
-jest.mock("next-intl", () => ({
-  useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
-}));
-
-const mockStats = {
-  gpa: 2.3,
-  erreichte_ects: 42,
-  gesamt_ects: 180,
-  fortschritt_prozent: 23.3,
-  bestandene_module: 7,
-  nicht_bestandene_module: 1,
-  offene_module: 14,
+const stats: StatsResponse = {
+  gpa: 1.67, gpa_genau: 1.672, praedikat: { de: "Prima", en: "Great" }, auszeichnung: true, erreichte_ects: 42, zusatz_ects: 5,
+  gesamt_ects: 210, fortschritt_prozent: 20, bestandene_module: 7, nicht_bestandene_module: 1, offene_module: 9, meilensteine: [],
 };
-
-function mockFetch(data: unknown, ok = true) {
-  global.fetch = jest.fn().mockResolvedValue({
-    ok,
-    json: async () => data,
-  });
-}
-
-const createTestQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
-function renderWithClient(ui: React.ReactElement) {
-  return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>);
-}
+const STATS = "GET /api/me/stats";
 
 describe("StatsCard", () => {
-  afterEach(() => jest.clearAllMocks());
-
-  it("shows loading text initially", () => {
-    mockFetch(mockStats);
-    renderWithClient(<StatsCard />);
-    expect(screen.getByText("dashboard.stats.loading")).toBeInTheDocument();
+  it("zeigt Note, Prädikat, ECTS und Fortschritt", async () => {
+    mockApi({ [STATS]: stats, "GET /api/me/plan": { abschluss_semester: "2028S", abschluss_fachsemester: 8 } });
+    renderApp(<StatsCard />);
+    expect(await screen.findByText("1,67")).toBeInTheDocument();
+    expect(screen.getByText("Prima · mit Auszeichnung · genau 1,672")).toBeInTheDocument();
+    expect(screen.getByText("+ 5 ECTS zusätzlich")).toBeInTheDocument();
+    expect(await screen.findByText("SoSe 2028")).toBeInTheDocument();
+    expect(screen.getByText("nach 8 Semestern")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "20");
   });
 
-  it("renders GPA after load", async () => {
-    mockFetch(mockStats);
-    renderWithClient(<StatsCard />);
-    await waitFor(() => {
-      expect(screen.getByText("2,3")).toBeInTheDocument();
-    });
+  it("nutzt die Sprache der Oberfläche", async () => {
+    mockApi({ [STATS]: stats });
+    renderApp(<StatsCard />, "en");
+    expect(await screen.findByText("1.67")).toBeInTheDocument();
+    expect(screen.getByText(/Great · with distinction/)).toBeInTheDocument();
   });
 
-  it("renders — when GPA is null", async () => {
-    mockFetch({ ...mockStats, gpa: null });
-    renderWithClient(<StatsCard />);
-    await waitFor(() => {
-      expect(screen.getByText("dashboard.stats.noGpa")).toBeInTheDocument();
-    });
+  it("kommt ohne Noten aus", async () => {
+    mockApi({ [STATS]: { ...stats, gpa: null, gpa_genau: null, praedikat: null, auszeichnung: false, zusatz_ects: 0 } });
+    renderApp(<StatsCard />);
+    expect(await screen.findAllByText("—")).toHaveLength(2);
+    expect(screen.queryByText(/zusätzlich/)).not.toBeInTheDocument();
   });
 
-  it("renders ECTS progress", async () => {
-    mockFetch(mockStats);
-    renderWithClient(<StatsCard />);
-    await waitFor(() => {
-      expect(screen.getByText("42")).toBeInTheDocument();
-      expect(screen.getByText(/180/)).toBeInTheDocument();
-    });
+  it("meldet Ladefehler", async () => {
+    mockApi({});
+    renderApp(<StatsCard />);
+    expect(await screen.findByText("Fehler beim Laden der Statistiken")).toBeInTheDocument();
   });
-
-  it("renders progress bar with correct aria values", async () => {
-    mockFetch(mockStats);
-    renderWithClient(<StatsCard />);
-    await waitFor(() => {
-      const bar = screen.getByRole("progressbar");
-      expect(bar).toHaveAttribute("aria-valuenow", String(mockStats.fortschritt_prozent));
-    });
-  });
-
-  it("shows error message on fetch failure", async () => {
-    mockFetch({}, false);
-    renderWithClient(<StatsCard />);
-    await waitFor(() => {
-      expect(screen.getByText("dashboard.stats.loadError")).toBeInTheDocument();
-    });
-  });
-
 });

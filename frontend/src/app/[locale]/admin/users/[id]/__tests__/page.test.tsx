@@ -14,8 +14,10 @@ jest.mock("@/hooks/useAdminSession");
 jest.mock("@/lib/adminFetch");
 jest.mock("@tanstack/react-query", () => ({
   useQueryClient: jest.fn(),
+  useQuery: jest.fn(() => ({ data: undefined, isLoading: false })),
 }));
 jest.mock("next/navigation", () => ({
+  useParams: () => ({ id: "user-1" }),
   useRouter: jest.fn(),
 }));
 jest.mock("next-intl", () => {
@@ -42,6 +44,7 @@ const mockMessages = {
     users: {
       detail: {
         notFound: "User not found",
+        deleteError: "Delete failed",
         backToList: "Back to list",
         adminFlag: "Admin",
         infoSection: "Personal Info",
@@ -98,7 +101,7 @@ describe("AdminUserDetailPage", () => {
   const renderPage = () => {
     return render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminUserDetailPage params={{ id: "user-1" }} />
+        <AdminUserDetailPage />
       </NextIntlClientProvider>
     );
   };
@@ -281,11 +284,9 @@ describe("AdminUserDetailPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete User" }));
     fireEvent.click(screen.getByTestId("confirm-delete"));
     
-    // UI doesn't crash on delete rejection
-    await waitFor(() => {
-      // the dialog should still be open or deleteLoading reset
-      expect(screen.getByTestId("delete-dialog")).toBeInTheDocument();
-    });
+    // Dialog closes and the page says what went wrong
+    expect(await screen.findByText("Delete failed")).toBeInTheDocument();
+    expect(screen.queryByTestId("delete-dialog")).not.toBeInTheDocument();
 
     // Happy path
     (adminMutate as jest.Mock).mockResolvedValueOnce({});
@@ -301,8 +302,7 @@ describe("AdminUserDetailPage", () => {
     fireEvent.click(screen.getByTestId("confirm-delete"));
 
     await waitFor(() => {
-      expect(adminMutate).toHaveBeenCalledWith("users/user-1", "DELETE", {
-        body: { reason: "Admin-initiated delete" },
+      expect(adminMutate).toHaveBeenCalledWith("users/user-1?reason=Admin-initiated%20delete", "DELETE", {
         adminToken: "fake-admin-token"
       });
       expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["admin-users"] });

@@ -1,29 +1,19 @@
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
-
 import { QueryProvider } from "@/components/providers/QueryProvider";
+import { routing } from "@/i18n/routing";
 
-const locales = ["de", "en"] as const;
-
-export default async function LocaleLayout({
-  children,
-  params: { locale },
-}: {
+interface Props {
   children: React.ReactNode;
-  params: { locale: string };
-}) {
-  if (!locales.includes(locale as (typeof locales)[number])) {
-    notFound();
-  }
+  params: Promise<{ locale: string }>;
+}
 
-  const messages = await getMessages();
-
+export default async function LocaleLayout({ children, params }: Props) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
   return (
-    <QueryProvider>
-      <NextIntlClientProvider messages={messages}>
-        {children}
-      </NextIntlClientProvider>
-    </QueryProvider>
+    <NextIntlClientProvider>
+      <QueryProvider>{children}</QueryProvider>
+    </NextIntlClientProvider>
   );
 }

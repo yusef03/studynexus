@@ -19,7 +19,7 @@ export function AdminSessionBanner({ locale }: Props) {
 
   if (isExpiringSoon) {
     return (
-      <div className="flex items-center gap-2 bg-amber-50 border-b border-amber-200 px-4 py-2 text-sm text-amber-800">
+      <div className="flex items-center gap-2 bg-amber-50 border-b border-amber-200 px-4 py-2 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
         <AlertTriangle className="h-4 w-4 shrink-0" />
         <span className="flex-1 min-w-0 truncate sm:whitespace-normal">
           {t("expiringSoon", { time: timeStr })}
@@ -36,7 +36,7 @@ export function AdminSessionBanner({ locale }: Props) {
   }
 
   return (
-    <div className="flex items-center gap-2 bg-zinc-50 border-b border-zinc-200 px-4 py-2 text-sm text-zinc-600">
+    <div className="flex items-center gap-2 bg-muted/40 border-b px-4 py-2 text-sm text-muted-foreground">
       <KeyRound className="h-4 w-4 shrink-0" />
       <span className="flex-1 min-w-0 truncate sm:whitespace-normal text-xs sm:text-sm">
         {t("noSession")}

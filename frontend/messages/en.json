@@ -1,110 +1,133 @@
 {
   "home": {
-    "title": "StudyNexus",
-    "description": "Your gamified study platform – study smarter, not harder.",
+    "headline": "Your studies in one place",
+    "description": "Grades, study plan, timetable, exams and semester fees, calculated by the rules of your exam regulations.",
     "cta": {
-      "register": "Get started",
+      "register": "Create account",
       "login": "Sign in"
+    },
+    "features": {
+      "plan": {
+        "title": "A study plan that adapts",
+        "text": "Postponed or failed an exam? The plan recalculates and shows when you will graduate."
+      },
+      "grades": {
+        "title": "Average by the official rules",
+        "text": "Weights, electives and attempts are counted the way your regulations say."
+      },
+      "calendar": {
+        "title": "One calendar for everything",
+        "text": "Lectures, exams, registration deadlines and submissions in one week, on your phone too."
+      },
+      "privacy": {
+        "title": "Set up once",
+        "text": "Upload the PDFs from your university portal and you're done. They are only read, never stored."
+      }
     }
   },
   "auth": {
     "fields": {
-      "email": "Email address",
+      "email": "University email",
+      "emailExample": "first.last",
       "password": "Password",
-      "confirmPassword": "Confirm password",
-      "fullName": "Full name",
+      "newPassword": "New password",
+      "passwordHint": "At least {min} characters",
+      "confirmPassword": "Repeat password",
+      "fullName": "Name",
+      "code": "Code from the email",
       "showPassword": "Show password",
-      "hidePassword": "Hide password",
-      "university": "University",
-      "selectUniversity": "-- Select university --"
+      "hidePassword": "Hide password"
     },
     "login": {
-      "title": "Welcome back",
-      "subtitle": "Sign in with your email address",
+      "title": "Sign in",
+      "subtitle": "With your university email",
       "submit": "Sign in",
       "loading": "Signing in…",
-      "noAccount": "Don't have an account?",
-      "registerLink": "Register"
+      "forgot": "Forgot password?",
+      "noAccount": "No account yet?",
+      "registerLink": "Create account"
     },
     "register": {
-      "title": "Create an account",
-      "subtitle": "Start your learning journey with StudyNexus",
+      "title": "Create account",
+      "subtitle": "For students with a university email",
       "submit": "Create account",
-      "loading": "Creating account…",
+      "loading": "Creating…",
+      "domainHint": "Only with {domains}",
       "hasAccount": "Already have an account?",
-      "loginLink": "Sign in",
-      "success": "Registration successful! Please sign in."
+      "loginLink": "Sign in"
+    },
+    "verify": {
+      "sent": "We sent a six-digit code to <b>{email}</b>.",
+      "needed": "The address <b>{email}</b> has not been confirmed yet.",
+      "submit": "Confirm",
+      "loading": "Checking…",
+      "send": "Send code",
+      "resend": "Send the code again",
+      "resent": "A new code is on its way.",
+      "failed": "The code is wrong or has expired."
+    },
+    "reset": {
+      "title": "Forgot password",
+      "subtitle": "You'll get a code by email",
+      "request": "Request code",
+      "submit": "Save password",
+      "sent": "If there is an account for {email}, a code is on its way.",
+      "done": "Your new password has been saved.",
+      "toLogin": "Back to sign in"
     },
     "errors": {
-      "loginFailed": "Sign in failed. Please check your credentials.",
-      "registerFailed": "Registration failed. Please try again.",
-      "passwordMismatch": "Passwords do not match.",
-      "networkError": "Network error. Please try again."
+      "loginFailed": "Couldn't sign you in. Please check your details.",
+      "registerFailed": "The account could not be created.",
+      "resetFailed": "That didn't work. Please check the code.",
+      "passwordMismatch": "The passwords don't match.",
+      "domain": "Please use your university address ({domains})."
     },
     "logout": "Sign out"
   },
   "dashboard": {
     "nav": {
-      "overview": "Mission Hub",
-      "modules": "Study Plan",
-      "kanban": "Kanban",
-      "schedule": "Schedule",
-      "studyPlan": "Degree Plan",
-      "poUebersicht": "Study Regulations",
-      "profile": "ID Card",
-      "settings": "Settings"
+      "label": "Main menu",
+      "open": "Open menu",
+      "close": "Close menu",
+      "overview": "Overview",
+      "studyPlan": "Study plan",
+      "modules": "Modules and grades",
+      "schedule": "Calendar",
+      "kanban": "Tasks",
+      "fees": "Semester fees",
+      "poUebersicht": "Exam regulations",
+      "settings": "Settings",
+      "admin": "Administration"
     },
     "overview": {
-      "welcome": "Welcome, {name} 👋",
-      "welcomeFallback": "Welcome 👋",
-      "subtitle": "Here is your radar for the upcoming days in the Mission Hub."
+      "welcome": "Hello {name}",
+      "welcomeFallback": "Overview",
+      "subtitle": "Here is what's coming up."
     },
     "widgets": {
-      "dailyFocus": {
-        "title": "Daily Focus",
-        "subtitle": "Your daily goal",
-        "todayMission": "Today's Mission",
-        "focusTime": "Focus Time",
-        "completeAll": "Complete All",
-        "loading": "Loading radar...",
-        "tomorrow": "Tomorrow",
-        "today": "Today",
-        "noEvents": "No upcoming events."
+      "exams": {
+        "title": "Upcoming exams",
+        "count": "{n} registered",
+        "none": "No registered exam with a date.",
+        "days": "{n, plural, one {day} other {days}}",
+        "attempt": "attempt {n}",
+        "missingResult": "Result still open:"
       },
-      "examCountdown": {
-        "title": "Exam Countdown",
-        "subtitle": "Your upcoming exams at a glance",
-        "days": "Days",
-        "today": "Today!",
-        "loading": "Loading countdowns...",
-        "noExams": "No upcoming exams!"
+      "upcoming": {
+        "title": "The next 7 days",
+        "all": "Open calendar",
+        "none": "Nothing scheduled.",
+        "loading": "Loading events…"
       },
-      "smartTimeline": {
-        "title": "Smart Timeline",
-        "subtitle": "Your academic progress",
-        "today": "Today",
-        "upcoming": "Upcoming",
-        "past": "Past",
-        "loading": "Loading timeline...",
-        "openTasks": "{count} open tasks",
-        "emptyState": {
-          "title": "Your Kanban board is empty.",
-          "subtitle": "No upcoming tasks."
-        },
-        "labels": {
-          "exam": "EXAM PREP",
-          "submission": "📄 SUBMISSION",
-          "highPrio": "HIGH PRIO"
-        }
-      },
-      "quickAdd": {
-        "newModule": "New Module",
-        "studySession": "Study Session",
-        "examDate": "Exam Date"
+      "tasks": {
+        "title": "Open tasks",
+        "add": "New",
+        "none": "All done.",
+        "overdue": "overdue",
+        "today": "today",
+        "more": "and {n} more"
       }
     },
-    "title": "My Study Plan",
-    "subtitle": "Manage your modules and grades",
     "stats": {
       "gpa": "Grade average",
       "noGpa": "—",
@@ -115,120 +138,115 @@
       "open": "Open",
       "failed": "Failed",
       "loading": "Loading statistics…",
-      "loadError": "Error loading statistics"
+      "loadError": "Error loading statistics",
+      "distinction": "with distinction",
+      "exact": "exactly {value}",
+      "extraEcts": "+ {n} additional ECTS",
+      "graduation": "Expected graduation",
+      "graduationSemester": "after {n} semesters"
     },
     "modules": {
       "semesterN": "Semester {n}",
-      "noSemester": "No semester recommendation",
+      "noSemester": "Not placed yet",
       "noModules": "No modules found",
       "unknown": "Unknown",
       "loading": "Loading modules…",
       "loadError": "Error loading modules",
       "ungraded": "Ungraded",
-      "addButton": "+ Add module",
+      "addButton": "Add module",
       "status": {
         "PLANNED": "Planned",
         "REGISTERED": "Registered",
         "PASSED": "Passed",
         "FAILED": "Failed"
       },
-      "pruefungsart": {
-        "label": "Exam type",
-        "PX": "Written / oral exam",
-        "EA": "Experimental work",
-        "R": "Presentation",
-        "BAA+Ko": "Bachelor thesis + colloquium",
-        "sws": "{n} SWS"
-      }
+      "subjectsProgress": "{done} of {total} subjects passed",
+      "notCounted": "does not count towards your degree",
+      "finallyFailed": "failed for good",
+      "failedAttempts": "{n} of {max} attempts used",
+      "title": "Modules and grades",
+      "description": "Click a module to change its grade, registration or exam date.",
+      "now": "current",
+      "examOn": "exam {date}"
     },
     "kanban": {
-      "title": "Kanban",
-      "description": "Organize your tasks and deadlines on the Kanban board.",
-      "board": {
-        "loading": "Loading Board...",
-        "error": "Error loading board.",
-        "newTask": "New Task",
-        "columns": {
-          "todo": "To Do",
-          "in_progress": "In Progress",
-          "exam_ready": "Exam Ready",
-          "done": "Done"
-        }
+      "title": "Tasks",
+      "description": "Submissions, exercises and everything else on your list.",
+      "loading": "Loading tasks…",
+      "loadError": "The tasks could not be loaded.",
+      "newTask": "New task",
+      "submission": "Submission",
+      "move": "Move {title}",
+      "columns": {
+        "TODO": "To do",
+        "IN_PROGRESS": "In progress",
+        "EXAM_READY": "Exam ready",
+        "DONE": "Done"
+      },
+      "priorities": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High"
       },
       "modal": {
-        "editTitle": "Edit Task",
-        "newTitle": "New Task",
+        "editTitle": "Edit task",
+        "newTitle": "New task",
         "titleLabel": "Title",
-        "titlePlaceholder": "e.g., Math Assignment 3...",
-        "descLabel": "Description / Notes",
-        "descPlaceholder": "Add notes or details...",
-        "statusLabel": "Column (Status)",
+        "descLabel": "Notes",
+        "statusLabel": "Status",
         "priorityLabel": "Priority",
-        "dueDateLabel": "Due Date",
-        "isSubmissionLabel": "Is a submission / assignment 📄",
-        "moduleLabel": "Link Study Module",
-        "noModule": "-- No Module --",
+        "dueDateLabel": "Due on",
+        "isSubmissionLabel": "This is a submission",
+        "moduleLabel": "Module",
         "deleteBtn": "Delete",
         "cancelBtn": "Cancel",
         "saveBtn": "Save",
-        "savingBtn": "Saving...",
-        "statusOptions": {
-          "todo": "To Do",
-          "inProgress": "In Progress",
-          "examReady": "Exam Ready",
-          "done": "Done"
-        },
-        "priorityOptions": {
-          "low": "Low",
-          "medium": "Medium",
-          "high": "High"
-        }
+        "savingBtn": "Saving…",
+        "saveError": "The task could not be saved."
       }
     },
     "schedule": {
-      "title": "Schedule",
-      "description": "Your interactive timetable and calendar.",
-      "board": {
-        "loading": "Loading Schedule...",
-        "days": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday"
-        ],
-        "showGhosts": "Show ghost blocks (hidden)",
-        "collisionWarning": "Time overlap with",
-        "deadline": "Deadline",
-        "noEvents": "No events in schedule."
+      "title": "Calendar",
+      "description": "Lectures, exams, deadlines and submissions.",
+      "loading": "Loading calendar…",
+      "loadError": "The calendar could not be loaded.",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "today": "Today",
+      "lectureWeek": "lecture week {n}",
+      "noLectures": "no lectures",
+      "provisional": "dates provisional",
+      "export": "Export",
+      "exportHint": "As a calendar file for your phone or Outlook",
+      "newEvent": "Event",
+      "empty": "Nothing scheduled this week.",
+      "showHidden": "Show hidden events",
+      "allDay": "All day",
+      "until": "until {date}",
+      "prefix": {
+        "PRUEFUNG": "Exam: {title}",
+        "AUFGABE": "Due: {title}"
       },
       "modal": {
-        "editTitle": "Edit Block",
-        "newTitle": "Create New Block",
-        "collisionAlert": "Time Conflict!",
-        "collisionQuestion": "Do you want to save anyway?",
+        "editTitle": "Edit event",
+        "newTitle": "New event",
         "titleLabel": "Title",
-        "titlePlaceholder": "e.g., Computer Graphics Lecture",
         "typeLabel": "Type",
         "types": {
           "LECTURE": "Lecture",
           "EXERCISE": "Exercise",
           "TUTORIAL": "Tutorial",
           "SEMINAR": "Seminar",
-          "PRACTICUM": "Practicum",
-          "CUSTOM_STUDY": "Study Session",
-          "FOCUS": "🎧 Focus / Deep Work",
+          "PRACTICUM": "Lab",
+          "CUSTOM_STUDY": "Study session",
+          "FOCUS": "Focus time",
           "EXAM": "Exam",
-          "WORK": "Part-time Job / Work",
-          "LIFE": "Private (Life)"
+          "WORK": "Work",
+          "LIFE": "Personal"
         },
-        "moduleLabel": "Module (Optional)",
-        "noModule": "-- No Module --",
-        "semesterGroup": "Semester {n}",
-        "freeGroup": "Free/Elective",
-        "recurringLabel": "Repeat weekly",
-        "ghostingLabel": "Ghosting (Hidden)",
-        "dayLabel": "Day of the week",
+        "moduleLabel": "Module",
+        "recurringLabel": "Repeats",
+        "dayLabel": "Weekday",
         "days": [
           "Monday",
           "Tuesday",
@@ -238,187 +256,175 @@
           "Saturday",
           "Sunday"
         ],
-        "dateLabel": "Specific Date",
+        "intervalLabel": "Interval",
+        "interval": "{n, plural, one {Every week} other {Every {n} weeks}}",
+        "semesterLabel": "Semester",
+        "semesterHint": "Applies during the lecture period. Holidays and breaks are skipped automatically.",
+        "validFrom": "First event from",
+        "validUntil": "Last event until",
+        "dateLabel": "Date",
         "fromLabel": "From",
         "toLabel": "To",
-        "locationLabel": "Location / Room",
-        "locationPlaceholder": "e.g., Bldg 1, R. 238",
+        "locationLabel": "Room",
         "lecturerLabel": "Lecturer",
-        "lecturerPlaceholder": "e.g., Prof. Miller",
+        "hiddenLabel": "Hide in the calendar",
+        "collision": "Overlaps with “{title}”.",
         "deleteBtn": "Delete",
         "cancelBtn": "Cancel",
         "saveBtn": "Save",
-        "savingBtn": "Saving...",
-        "forceSaveBtn": "Save Anyway"
+        "savingBtn": "Saving…",
+        "forceSaveBtn": "Save anyway",
+        "saveError": "The event could not be saved."
       }
     },
     "studyPlan": {
-      "title": "Degree Plan",
-      "description": "Visualize and plan your studies. Drag and drop your modules into the corresponding semesters.",
-      "board": {
-        "unplanned": "Unplanned",
-        "semester": "Semester {n}",
-        "dropHere": "Drop here",
-        "custom": "Custom",
-        "addSemester": "+ Add Semester"
-      }
+      "title": "Study plan",
+      "description": "The planner places open modules by the regulations. Drag them to another semester and the rest adapts.",
+      "loading": "Calculating your study plan…",
+      "loadError": "The study plan could not be loaded.",
+      "moveError": "The module could not be moved.",
+      "semester": "Semester {n}",
+      "now": "current",
+      "dropHere": "Drag a module here",
+      "addSemester": "Semester",
+      "openChoice": "Elective, not chosen yet",
+      "attempt": "attempt {n}",
+      "retakeBy": "Retake by {sem}",
+      "move": "Move {name}",
+      "unplanned": "No suitable semester found for: {list}. A requirement is still missing.",
+      "hints": {
+        "VORAUSSETZUNG": "Requirements not met by then",
+        "ANGEBOT": "Usually offered in the other semester",
+        "FRIST": "Too late for the retake"
+      },
+      "graduation": "Expected graduation",
+      "graduationIn": "{sem}, semester {n}",
+      "graduationUnknown": "Can't be calculated yet",
+      "regular": "within the standard period of {n} semesters",
+      "longer": "{more, plural, one {1 semester} other {{more} semesters}} more than the standard period ({n})",
+      "pace": "Pace",
+      "paceDefault": "Standard ({n} ECTS per semester)",
+      "paceOption": "{n} ECTS per semester",
+      "reset": "Replan",
+      "resetHint": "Place all modules you moved automatically again"
     },
     "milestone": {
-      "title": "Degree Progress",
-      "subtitle": "Admission requirements per BIN PO §6",
-      "vorpruefung": "Preliminary Exam (1st section)",
+      "title": "Degree progress",
+      "subtitle": "Admissions according to your exam regulations",
       "passed": "Passed",
       "open": "Not yet complete",
-      "sem4": "Semester 4 accessible",
-      "sem5": "Semester 5 accessible",
-      "sem6": "Semester 6 accessible",
       "unlocked": "Unlocked",
       "locked": "Locked",
-      "ba": "Bachelor thesis",
-      "baEcts": "{current} / {required} ECTS",
-      "baEligible": "✓ Bachelor thesis admission possible",
-      "baLocked": "Vorprüfung + {required} ECTS required"
+      "ectsProgress": "{current} / {required} ECTS"
     },
     "poUebersicht": {
-      "title": "Study Regulations",
-      "subtitle": "Key study regulations for your programme at a glance",
-      "programBadge": "Programme: {name}",
-      "binOnly": "No study regulations are available for your programme yet. This will be added in Sprint 7 (multi-programme support).",
+      "title": "Exam regulations",
+      "subtitle": "The key rules of your programme",
       "loading": "Loading…",
-      "liveStatus": "Live Status",
-      "unlocked": "Always",
-      "locked": "Locked",
+      "noRules": "No rules are stored for these exam regulations yet. StudyNexus uses default values, so your final grade may differ.",
       "met": "Met",
       "open": "Not yet met",
-      "sections": {
-        "zulassung": {
-          "title": "Admission Rules §6 PO BIN",
-          "subtitle": "Access requirements for modules and semesters",
-          "colExam": "Module / Exam",
-          "colReq": "Prerequisite",
-          "sem4": "Semester 4 exams",
-          "sem4Req": "All Semester 1 exams passed",
-          "sem5": "Semester 5 exams",
-          "sem5Req": "All Semester 1+2 exams passed",
-          "bin206": "BIN-206 (Internship Project 1)",
-          "bin206Req": "Preliminary exam passed (Sem 1–3)",
-          "sem6": "Semester 6 exams",
-          "sem6Req": "Preliminary exam passed (Sem 1–3)",
-          "bin209": "BIN-209 (Supplementary Subjects)",
-          "bin209Req": "No prerequisites",
-          "bin210": "BIN-210 (Bachelor Thesis)",
-          "bin210Req": "Prelim. exam + min. 134 ECTS"
-        },
-        "noten": {
-          "title": "Grading Scale §10 ATPO-FIV",
-          "subtitle": "11 official grade levels at Hochschule Hannover",
-          "colNote": "Grade",
-          "colMeaning": "Meaning",
-          "bestehensgrenze": "Passing threshold: grade ≤ 4.0 counts as passed — grade 5.0 = fail",
-          "sehrGut": "Excellent",
-          "gut": "Good",
-          "befriedigend": "Satisfactory",
-          "ausreichend": "Sufficient",
-          "nichtAusreichend": "Fail"
-        },
-        "pruefungsarten": {
-          "title": "Exam Types",
-          "subtitle": "Examination formats in the BIN programme (ATPO-FIV §7 + PO BIN)",
-          "colKuerzel": "Code",
-          "colName": "Description",
-          "colModules": "Modules",
-          "pxName": "Written / oral exam",
-          "pxModules": "Standard PFLICHT (Sem 1–5), all electives",
-          "eaName": "Experimental work",
-          "eaModules": "BIN-114, BIN-206, BIN-208",
-          "rName": "Presentation / seminar paper",
-          "rModules": "BIN-204 (Seminar)",
-          "baakoName": "Bachelor thesis + colloquium",
-          "baakoModules": "BIN-210"
-        },
-        "wiederholung": {
-          "title": "Retake Rules §11 ATPO-FIV",
-          "subtitle": "Rules for re-sitting exams",
-          "rule1": "Max. 2 retakes per exam (3 attempts total)",
-          "rule2": "Retake deadline: 13 months after result notification",
-          "rule3": "Max. 3 oral supplementary exams during the whole degree",
-          "rule4": "Grade improvement: passed exams may be retaken once (before 7th semester)"
-        },
-        "sondermodule": {
-          "title": "Special Modules & Limits",
-          "bin209Title": "BIN-209 Supplementary Subjects",
-          "bin209Rule1": "6 ECTS total (3 sub-modules × 2 ECTS each)",
-          "bin209Rule2": "GPA weighting: 1.5 (higher than standard PFLICHT modules at 1.0)",
-          "bin209Rule3": "At least 1 of the 3 subjects must be a Business subject (Annex B2 PO BIN)",
-          "bin209Rule4": "No prerequisites — can be registered at any time",
-          "wpTitle": "Elective Modules (WP)",
-          "wpRule1": "Max. 2 elective modules (6 ECTS each = 12 ECTS total)",
-          "wpRule2": "Accessible after passing Sem 1+2 (§6 PO BIN)"
-        },
-        "ba": {
-          "title": "Bachelor Thesis BIN-210",
-          "subtitle": "Admission requirements for the bachelor thesis",
-          "req1": "Preliminary exam passed (all exams from Semesters 1–3)",
-          "req2": "At least 134 ECTS passed",
-          "meta": "15 ECTS · Weighting 3.0 · Exam type: BAA + Colloquium"
-        }
-      }
+      "milestones": "Admissions",
+      "grades": "Grading scale",
+      "passLimit": "Everything up to and including {note} is a pass.",
+      "finalGrade": "How your final grade is calculated",
+      "weighting": {
+        "GEWICHT": "Each module grade counts with the weight given in the exam regulations.",
+        "ECTS": "Each module grade counts by its ECTS credits.",
+        "ECTS_X_GEWICHT": "Each module grade counts by ECTS credits times weight."
+      },
+      "rounding": {
+        "ABSCHNEIDEN": "Only {n, plural, one {the first decimal place counts} other {{n} decimal places count}}, the rest is cut off, not rounded.",
+        "RUNDEN": "Rounded to {n, plural, one {one decimal place} other {{n} decimal places}}."
+      },
+      "distinction": "A final grade up to {note} is awarded “with distinction”.",
+      "ungraded": "Ungraded: {list}",
+      "choices": "Electives and free subjects",
+      "electives": "{n} of {total} elective modules count towards your degree. If you take more, the best ones count automatically, or you choose yourself.",
+      "subjects": "{name}: {n} subjects with {ects} ECTS each. The module grade is their average.",
+      "subjectsMin": "Including at least {n} × {name}.",
+      "extraNotCounted": "Additional modules do not count towards ECTS or the final grade.",
+      "attempts": "Exam attempts",
+      "attemptsStandard": "Every exam has {n} attempts.",
+      "attemptsModule": "{name}: {n} attempts.",
+      "retakeDeadline": "Retakes must take place within {n} months.",
+      "oralExams": "Supplementary oral exams: at most {n} during the whole degree.",
+      "improvements": "Grade improvements: at most {n} exams.",
+      "improvementsUntil": "Grade improvement only up to semester {n}.",
+      "examTypes": "Exam types",
+      "notes": "Good to know",
+      "source": "Source",
+      "disclaimer": "The official exam regulations of your university are always binding."
     },
     "addModule": {
       "title": "Add module",
-      "modeWahlpflicht": "Elective from catalogue",
-      "modeCustom": "Custom supplementary module",
+      "loading": "Loading module catalogue…",
+      "modeCatalog": "Elective module",
+      "modeCatalogDesc": "{n} of {total} modules count towards your degree",
+      "modeSubjectDesc": "{n} subjects with {ects} ECTS each",
+      "modeExtra": "Additional module",
+      "modeExtraDesc": "Voluntary, does not count towards your degree",
+      "modeExtraCounts": "Custom module, counts towards your degree",
+      "selectModuleLabel": "Module",
       "selectModule": "Select module…",
-      "customName": "Module name",
+      "noModules": "All elective modules are already in your plan",
+      "chosen": "{count} of {max} chosen",
+      "moreThanNeeded": "You already have {max}. You can add more, but only {max} count towards your degree.",
+      "suggestion": "Use a suggestion",
+      "suggestionNone": "Enter your own subject",
+      "customName": "Subject name",
+      "category": "Area",
+      "categoryNone": "Any",
+      "categoryMin": "At least {n} × {name} is required",
       "customEcts": "ECTS credits",
+      "isGraded": "Graded",
       "save": "Add",
       "saving": "Adding…",
       "close": "Cancel",
-      "noModules": "All elective modules already added",
-      "isGraded": "Graded",
-      "wahlpflichtFull": "Limit reached – the PO allows exactly 2 elective modules (12 ECTS)",
-      "ergaenzendHint": "BIN-209 Supplementary Subjects: Add 3 modules (2 ECTS each) – at least 1 from the Business area. Use the catalogue for official names.",
-      "ergaenzendSuggestions": {
-        "label": "Use official PO placeholder name (optional)",
-        "selectHint": "-- Only if you want the official PO placeholder name --",
-        "bin20901": "Supplementary Subject A",
-        "bin20902": "Supplementary Subject B",
-        "bin20903": "Supplementary Subject C",
-        "bin20904": "Supplementary Subject D",
-        "bin20905": "Supplementary Business Subject A",
-        "bin20906": "Supplementary Business Subject B",
-        "bin20907": "Supplementary Business Subject C",
-        "bwlHint": "At least 1 of your 3 subjects must be a Business subject (per PO)"
-      },
-      "wpPrerequisitesLocked": "Elective modules become accessible once Sem 1+2 are complete (PO §6)",
       "loadError": "Error loading module catalogue",
-      "saveError": "Error adding module",
-      "modeWahlpflichtDesc": "Max. 2 from 9 PO modules",
-      "modeCustomDesc": "Custom course (BIN-209)",
-      "wpExplainTitle": "What are elective modules?",
-      "wpExplainBody": "These are 9 special modules from your exam regulations (BIN-211 to BIN-219). You choose exactly 2 of them – they complement your degree with a specialisation.",
-      "selectModuleLabel": "Select elective module",
-      "wpCountHint": "{count} of {max} elective modules already chosen",
-      "ergaenzendExplainTitle": "What are supplementary courses (BIN-209)?",
-      "ergaenzendExplainBody": "BIN-209 consists of 3 small courses of 2 ECTS each, freely chosen by you. Just enter the actual course name (e.g. \"Business Simulation\" or \"Data Protection\"). At least 1 must be a business (BWL) course.",
-      "customNamePlaceholder": "e.g. Business Simulation, Data Protection, …"
+      "saveError": "Error adding module"
     },
     "modal": {
       "title": "Edit module",
       "status": "Status",
       "note": "Grade",
-      "noteSelect": "-- Select grade --",
+      "noteSelect": "No grade yet",
       "noteUngraded": "This module is ungraded",
-      "semester": "Semester (e.g. WS2024/25)",
+      "semester": "Semester",
       "save": "Save",
       "saving": "Saving…",
       "close": "Close",
       "saveError": "Error saving changes",
-      "prerequisitesHint": "The prerequisites for this module have not been met yet (per PO §6)."
+      "prerequisitesHint": "According to the exam regulations, the prerequisites for this module are not met yet.",
+      "sws": "{n} contact hours",
+      "derived": "Status and grade follow automatically from the subjects you entered here.",
+      "failedAttempts": "Failed attempts (at most {max})",
+      "finallyFailed": "This means the module is failed for good.",
+      "category": "Area",
+      "categoryNone": "Any",
+      "counts": "Counts towards your degree",
+      "countsAuto": "Automatic (best grades)",
+      "countsYes": "Yes, this one counts",
+      "countsNo": "No",
+      "remove": "Remove",
+      "removeConfirm": "Really remove?",
+      "semesterAuto": "Automatic",
+      "semesterAutoNow": "Automatic ({sem})",
+      "semesterOption": "{sem} (semester {n})",
+      "failedIn": "Last failed in",
+      "failedInAuto": "Unknown",
+      "retakeUntil": "The retake must take place by {sem}.",
+      "improvementPossible": "You may improve this grade with another attempt.",
+      "exam": "Exam",
+      "examDate": "Date",
+      "examFrom": "Start",
+      "examTo": "End",
+      "examRoom": "Room",
+      "examiner": "Examiner"
     },
     "setup": {
-      "title": "Select your degree programme",
-      "subtitle": "Choose your programme at Hochschule Hannover",
+      "title": "Set up StudyNexus",
+      "subtitle": "Choose your program. Everything else comes from the exam regulations.",
       "university": "University",
       "faculty": "Faculty",
       "program": "Programme",
@@ -428,58 +434,128 @@
       "selectProgram": "Select programme…",
       "selectExamReg": "Select exam regulation…",
       "selectSemester": "Select semester…",
-      "confirm": "Confirm selection",
+      "confirm": "Save",
       "loading": "Loading…",
       "saving": "Saving…",
       "loadError": "Error loading data. Please reload the page.",
-      "saveError": "Error saving programme selection"
+      "saveError": "Error saving programme selection",
+      "selectUniversity": "Select university…",
+      "subtitleImport": "Upload the PDFs from your university portal, ideally the transcript first. You only do this once.",
+      "finish": "Done, go to overview",
+      "useManual": "Choose by hand instead",
+      "useImport": "Import PDFs instead"
     },
     "semester": {
-      "current": "Current Semester",
-      "label": "Semester {n}",
-      "startedWith": "Start: {sem}"
+      "label": "Semester {n}"
+    },
+    "requirements": {
+      "semesters": "{count, plural, one {All exams of semester {list}} other {All exams of semesters {list}}}",
+      "modules": "{list} passed",
+      "ects": "at least {n} ECTS",
+      "none": "No prerequisite"
+    },
+    "import": {
+      "button": "Import PDF",
+      "title": "PDFs from the university portal",
+      "kinds": {
+        "NOTENSPIEGEL": "Transcript",
+        "PRUEFUNGEN": "Registered exams",
+        "BEITRAEGE": "Payment record"
+      },
+      "why": {
+        "NOTENSPIEGEL": "brings your program, first semester and all grades",
+        "PRUEFUNGEN": "brings dates, rooms and examiners",
+        "BEITRAEGE": "brings your semester fees"
+      },
+      "done": "imported",
+      "drop": "Drop a PDF here or choose one",
+      "reading": "Reading…",
+      "privacy": "The file is only read, not stored.",
+      "start": "started {sem}",
+      "failedBefore": "{n, plural, one {1 failed attempt} other {{n} failed attempts}}",
+      "actions": {
+        "NEU": "new",
+        "GEAENDERT": "changed",
+        "GLEICH": "unchanged",
+        "BEHALTEN": "kept",
+        "UNBEKANNT": "not recognised"
+      },
+      "unknownHint": "Unrecognised rows are skipped. You can add them by hand afterwards.",
+      "cancel": "Cancel",
+      "apply": "Import",
+      "applying": "Importing…",
+      "failed": "The file could not be read."
+    },
+    "fees": {
+      "title": "Semester fees",
+      "description": "What you have paid and what comes next.",
+      "loading": "Loading fees…",
+      "loadError": "The fees could not be loaded.",
+      "total": "Paid so far:",
+      "semester": "Semester {n}",
+      "now": "current",
+      "paid": "Paid",
+      "open": "Not marked as paid",
+      "origin": {
+        "EIGEN": "entered by you",
+        "HOCHSCHULE": "official amount",
+        "SCHAETZUNG": "estimate based on last semester",
+        "FEHLT": "amount not known yet"
+      },
+      "period": "re-registration {range}",
+      "reminder": "Re-registration for {sem} is open until {date}.",
+      "reminderLate": "The re-registration deadline for {sem} passed on {date} and the fee is not marked as paid.",
+      "editTitle": "Edit fee for {sem}",
+      "defaultItem": "Semester fee",
+      "itemName": "Item",
+      "itemAmount": "Amount in euros",
+      "addItem": "Add item",
+      "removeItem": "Remove item",
+      "reset": "Delete my entry",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saveError": "The fee could not be saved."
     }
   },
   "settings": {
     "title": "Settings",
-    "description": "Manage your account, profile, and app preferences.",
-    "tabs": {
-      "profile": "Personal Data",
-      "account": "Account & Security",
-      "appearance": "Appearance"
-    },
+    "description": "Your account and your program.",
     "profile": {
-      "title": "Personal Data",
-      "description": "These details are shown on your digital student ID and cannot be changed.",
-      "fullName": "Full Name",
-      "matrikelnummer": "Matriculation Number",
-      "birthDate": "Date of Birth",
-      "university": "University"
-    },
-    "account": {
-      "title": "Account & Security",
-      "description": "Manage your email address and password.",
-      "emailLabel": "Email Address",
-      "emailHint": "The email address cannot be changed.",
-      "changePasswordTitle": "Change Password",
-      "oldPassword": "Old Password",
-      "newPassword": "New Password",
-      "confirmPassword": "Confirm Password",
-      "passwordMismatch": "Passwords do not match.",
-      "passwordSuccess": "Password changed successfully!",
-      "passwordError": "Error changing password.",
-      "networkError": "Network error.",
-      "saveButton": "Change Password",
-      "savingButton": "Saving..."
+      "title": "Profile",
+      "fullName": "Name",
+      "email": "Email",
+      "program": "Program",
+      "start": "Started",
+      "startValue": "{sem}, now in semester {n}",
+      "changeProgram": "Change program"
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Customize the system to your needs.",
       "language": "Language",
-      "theme": "Theme (Coming soon)",
-      "themeSystem": "System Default",
-      "themeLight": "Light",
-      "themeDark": "Dark"
+      "theme": "Colours",
+      "themes": {
+        "system": "Same as device",
+        "light": "Light",
+        "dark": "Dark"
+      }
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Other devices will be signed out.",
+      "old": "Current password",
+      "submit": "Change password",
+      "done": "Password changed.",
+      "failed": "The password could not be changed."
+    },
+    "delete": {
+      "title": "Delete account",
+      "description": "Removes your account with all grades, events and fees.",
+      "open": "Delete account",
+      "warning": "This can't be undone.",
+      "password": "Your password, to be safe",
+      "confirm": "Delete permanently",
+      "cancel": "Cancel",
+      "failed": "The account could not be deleted."
     }
   },
   "admin": {
@@ -658,7 +734,7 @@
         "toggleVerified": "Email verified",
         "adminFlag": "Admin",
         "resetPassword": "Reset password",
-        "resetPasswordDesc": "Sends a password reset email to the user.",
+        "resetPasswordDesc": "Sends the person a code to set a new password themselves.",
         "resetPasswordLoading": "Sending…",
         "resetPasswordSuccess": "Reset email sent.",
         "resetPasswordError": "Error sending reset email.",
@@ -669,7 +745,8 @@
         "deleteError": "Error deleting user.",
         "notFound": "User not found.",
         "unknown": "Unknown",
-        "never": "Never"
+        "never": "Never",
+        "statusSection": "Account status"
       }
     },
     "common": {
@@ -701,7 +778,11 @@
         "bundeslandPlaceholder": "e.g. Lower Saxony",
         "typ": "Type",
         "fh": "University of applied sciences",
-        "uni": "University"
+        "uni": "University",
+        "domains": "Email domains",
+        "domainsHint": "Only these domains can register. Separate several with commas.",
+        "importformat": "Import format",
+        "importformatHint": "Leave empty if PDFs of this university can't be imported yet."
       },
       "facultyForm": {
         "createTitle": "New faculty",
@@ -725,6 +806,18 @@
         "colFacultyActions": "Actions",
         "deleteUni": "Delete university",
         "deleteUniDesc": "Permanently deletes the university. Only possible if no faculties remain."
+      },
+      "calendar": {
+        "title": "Semesters: dates and fees",
+        "description": "Lecture periods, deadlines and fees apply to everyone as soon as you save.",
+        "loadError": "The semesters could not be loaded.",
+        "wholeUniversity": "whole university",
+        "provisional": "provisional",
+        "add": "Add semester",
+        "edit": "Edit semester",
+        "semester": "Semester (2026W or 2027S)",
+        "data": "Data (JSON)",
+        "invalidJson": "Not valid JSON"
       }
     },
     "programs": {
@@ -824,7 +917,13 @@
         "gueltigAb": "Valid from",
         "gueltigAbPlaceholder": "e.g. 2019-01-01",
         "istAktuell": "Currently active"
-      }
+      },
+      "regelwerk": "Rules",
+      "regelwerkDesc": "Grade calculation, attempts, electives, admissions and exam types as JSON. Changes apply immediately to all students under these regulations.",
+      "regelwerkEmpty": "No rules stored yet, default values apply.",
+      "regelwerkEdit": "Edit rules",
+      "regelwerkInvalid": "Not valid JSON",
+      "importNotArray": "Expected a JSON list"
     },
     "modules": {
       "title": "Modules",
@@ -1003,19 +1102,14 @@
       "pdfComingSoon": "Not yet available — will be implemented in Sprint 7."
     }
   },
-  "profile": {
-    "title": "Your Student ID",
-    "description": "Digital representation of your StudyNexus profile.",
-    "idSubtitle": "Valid for the current semester",
-    "unknown": "Unknown",
-    "empty": "—",
-    "fields": {
-      "name": "Name",
-      "matrikelnummer": "Matriculation No.",
-      "birthDate": "Date of Birth",
-      "university": "University",
-      "program": "Program"
-    },
-    "editLink": "View profile in settings"
+  "common": {
+    "close": "Close",
+    "networkError": "StudyNexus can't be reached right now. Please try again in a moment.",
+    "noModule": "No module",
+    "withoutSemester": "No semester"
+  },
+  "notFound": {
+    "text": "This page doesn't exist.",
+    "home": "Go to the home page"
   }
 }

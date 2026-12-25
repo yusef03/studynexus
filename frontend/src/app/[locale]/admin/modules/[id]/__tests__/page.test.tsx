@@ -16,6 +16,7 @@ jest.mock("@tanstack/react-query", () => ({
   useQueryClient: jest.fn(),
 }));
 jest.mock("next/navigation", () => ({
+  useParams: () => ({ id: "mod-1" }),
   useRouter: jest.fn(),
 }));
 jest.mock("next-intl", () => {
@@ -164,7 +165,7 @@ describe("AdminModuleDetailPage", () => {
   const renderPage = () => {
     return render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminModuleDetailPage params={{ id: "mod-1" }} />
+        <AdminModuleDetailPage />
       </NextIntlClientProvider>
     );
   };
@@ -173,7 +174,7 @@ describe("AdminModuleDetailPage", () => {
     (useAdminModule as jest.Mock).mockReturnValue({ data: null, isLoading: true, error: null });
     const { container, rerender } = render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminModuleDetailPage params={{ id: "mod-1" }} />
+        <AdminModuleDetailPage />
       </NextIntlClientProvider>
     );
     expect(container.querySelector(".animate-spin")).toBeInTheDocument();
@@ -181,7 +182,7 @@ describe("AdminModuleDetailPage", () => {
     (useAdminModule as jest.Mock).mockReturnValue({ data: null, isLoading: false, error: true });
     rerender(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminModuleDetailPage params={{ id: "mod-1" }} />
+        <AdminModuleDetailPage />
       </NextIntlClientProvider>
     );
     expect(screen.getByText("Module not found")).toBeInTheDocument();
@@ -471,7 +472,7 @@ describe("AdminModuleDetailPage", () => {
     
     rerender(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminModuleDetailPage params={{ id: "mod-1" }} />
+        <AdminModuleDetailPage />
       </NextIntlClientProvider>
     );
 

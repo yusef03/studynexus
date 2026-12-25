@@ -1,38 +1,28 @@
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
-import { BACKEND, bearerHeaders } from "@/lib/backend";
-import { redirect } from "next/navigation";
-import { SettingsClient } from "@/components/dashboard/SettingsClient";
+import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
+import { DeleteAccount } from "@/components/settings/DeleteAccount";
+import { PasswordSettings } from "@/components/settings/PasswordSettings";
+import { ProfileSettings } from "@/components/settings/ProfileSettings";
+import { Seitenkopf } from "@/components/ui/feedback";
+import { backendGet, sitzungstoken } from "@/lib/backend";
+import { THEME_COOKIE, themeKlasse } from "@/lib/theme";
+import type { User } from "@/types/user";
 
-export default async function SettingsPage({ params: { locale } }: { params: { locale: string } }) {
-  const cookieStore = cookies();
-  const tokenCookie = cookieStore.get("access_token");
-  
-  if (!tokenCookie) redirect(`/${locale}/login`);
-
-  let user = null;
-  try {
-    const res = await fetch(`${BACKEND}/me`, {
-      headers: bearerHeaders(tokenCookie.value),
-      cache: "no-store"
-    });
-    if (res.ok) user = await res.json();
-  } catch {}
-
+export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const { daten: user } = await backendGet<User>("me", await sitzungstoken(locale));
   if (!user) redirect(`/${locale}/login`);
-
   const t = await getTranslations("settings");
-
+  const theme = themeKlasse((await cookies()).get(THEME_COOKIE)?.value) ?? "system";
   return (
-    <div className="p-6 lg:p-10 max-w-4xl mx-auto space-y-8 h-full flex flex-col">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-        <p className="mt-2 text-muted-foreground">
-          {t("description")}
-        </p>
-      </div>
-
-      <SettingsClient user={user} />
+    <div className="mx-auto max-w-2xl space-y-6">
+      <Seitenkopf title={t("title")} description={t("description")} />
+      <ProfileSettings user={user} />
+      <AppearanceSettings theme={theme} />
+      <PasswordSettings email={user.email} />
+      <DeleteAccount locale={locale} />
     </div>
   );
 }

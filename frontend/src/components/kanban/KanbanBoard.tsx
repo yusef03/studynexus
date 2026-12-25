@@ -1,265 +1,119 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import {
-  DndContext,
-  DragOverlay,
-  closestCorners,
-  PointerSensor,
-  KeyboardSensor,
-  useSensor,
-  useSensors,
-  type DragStartEvent,
+  DndContext, DragOverlay, KeyboardSensor, PointerSensor, rectIntersection, useDraggable, useDroppable, useSensor, useSensors,
   type DragEndEvent,
-  type DragOverEvent,
 } from "@dnd-kit/core";
-import { useTasks } from "@/hooks/queries/useTasks";
-import { Task, TaskStatus, TaskUpdate } from "@/types/task";
+import { CalendarDays, FileText, GripVertical, Plus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Hinweis, Laden } from "@/components/ui/feedback";
+import { useSaveTask, useTasks } from "@/hooks/queries/planer";
+import { useUserModules } from "@/hooks/queries/study";
+import { findeModulName } from "@/lib/module";
+import { cn } from "@/lib/utils";
+import { TASK_STATUS, type Task, type TaskPriority, type TaskStatus } from "@/types/task";
 import { TaskModal } from "./TaskModal";
-import { KanbanColumn } from "./KanbanColumn";
-import { KanbanCard } from "./KanbanCard";
-import { useUserModules } from "@/hooks/queries/useUserModules";
-import { useTranslations } from "next-intl";
 
-const COLUMNS: TaskStatus[] = ["TODO", "IN_PROGRESS", "EXAM_READY", "DONE"];
+const PRIO: Record<TaskPriority, string> = {
+  LOW: "bg-muted text-muted-foreground",
+  MEDIUM: "bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200",
+  HIGH: "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200",
+};
+
+function Karte({ task, modul, onOpen, schwebt }: { task: Task; modul: string | null; onOpen?: () => void; schwebt?: boolean }) {
+  const t = useTranslations("dashboard.kanban");
+  const locale = useLocale();
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: task.id, disabled: schwebt });
+  return (
+    <div ref={schwebt ? undefined : setNodeRef} className={cn("relative rounded-lg border bg-card shadow-sm", isDragging && "opacity-30", schwebt && "rotate-1 shadow-xl")}>
+      <button type="button" onClick={onOpen} className="w-full p-3 text-left hover:bg-muted/40">
+        <span className="block pr-6 text-sm font-medium">{task.title}</span>
+        {modul && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{modul}</span>}
+        <span className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+          <span className={cn("rounded px-1.5 py-0.5 font-medium", PRIO[task.priority])}>{t(`priorities.${task.priority}`)}</span>
+          {task.is_submission && <span className="flex items-center gap-1 rounded bg-muted px-1.5 py-0.5"><FileText className="h-3 w-3" />{t("submission")}</span>}
+          {task.due_date && (
+            <span className="flex items-center gap-1 text-muted-foreground">
+              <CalendarDays className="h-3 w-3" />{new Date(task.due_date).toLocaleDateString(locale, { day: "2-digit", month: "2-digit" })}
+            </span>
+          )}
+        </span>
+      </button>
+      <button
+        type="button" {...attributes} {...listeners}
+        className="absolute right-1.5 top-1.5 cursor-grab touch-none rounded p-1 text-muted-foreground/50 hover:bg-muted hover:text-foreground"
+        aria-label={t("move", { title: task.title })}
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function Spalte({ status, anzahl, children }: { status: TaskStatus; anzahl: number; children: React.ReactNode }) {
+  const t = useTranslations("dashboard.kanban.columns");
+  const { setNodeRef, isOver } = useDroppable({ id: status });
+  return (
+    <section ref={setNodeRef} aria-label={t(status)} className={cn("flex min-w-[15rem] flex-1 snap-start flex-col lg:min-w-0 rounded-xl border bg-muted/20", isOver && "ring-2 ring-primary")}>
+      <header className="flex items-center justify-between border-b px-4 py-3">
+        <h2 className="text-sm font-semibold">{t(status)}</h2>
+        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{anzahl}</span>
+      </header>
+      <div className="min-h-40 flex-1 space-y-2 p-3">{children}</div>
+    </section>
+  );
+}
 
 export function KanbanBoard() {
-  const t = useTranslations("dashboard.kanban.board");
-  const { tasks, isLoading, isError, updateTask, createTask, deleteTask } = useTasks();
-  const { data: modulesBySemester } = useUserModules();
-  const [localTasks, setLocalTasks] = useState<Task[]>([]);
-  const [isMounted, setIsMounted] = useState(false);
-  const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const t = useTranslations("dashboard.kanban");
+  const { data: tasks, isError } = useTasks();
+  const { data: gruppen } = useUserModules();
+  const verschieben = useSaveTask();
+  const [offen, setOffen] = useState<Task | "neu" | null>(null);
+  const [gezogen, setGezogen] = useState<Task | null>(null);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }), useSensor(KeyboardSensor));
 
-  // Modal State
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [isSavingModal, setIsSavingModal] = useState(false);
+  if (isError) return <Hinweis art="fehler">{t("loadError")}</Hinweis>;
+  if (!tasks) return <Laden text={t("loading")} />;
 
-  // Flatten modules to look up names
-  const allModules = modulesBySemester
-    ? modulesBySemester.flatMap((group) => group.modules)
-    : [];
+  // Eine laufende Verschiebung sofort zeigen
+  const laufend = verschieben.isPending ? verschieben.variables : undefined;
+  const statusVon = (task: Task) => (laufend?.id === task.id && laufend.json.status) || task.status;
 
-  // Sensors: PointerSensor with 8px activation distance prevents accidental drags
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: { distance: 8 },
-    }),
-    useSensor(KeyboardSensor)
-  );
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
-    setLocalTasks(tasks);
-  }, [tasks]);
-
-  const getTasksByStatus = useCallback(
-    (status: TaskStatus) =>
-      localTasks
-        .filter((t) => t.status === status)
-        .sort((a, b) => a.position - b.position),
-    [localTasks]
-  );
-
-  const handleTaskClick = useCallback((task: Task) => {
-    setSelectedTask(task);
-  }, []);
-
-  if (!isMounted) return null;
-  if (isLoading) return <div className="text-muted-foreground p-8">{t("loading")}</div>;
-  if (isError) return <div className="text-red-500 p-8">{t("error")}</div>;
-
-  // --- DnD Handlers ---
-
-  const handleDragStart = (event: DragStartEvent) => {
-    const task = localTasks.find((t) => t.id === event.active.id);
-    if (task) setActiveTask(task);
-  };
-
-  const handleDragOver = (event: DragOverEvent) => {
-    const { active, over } = event;
-    if (!over) return;
-
-    const activeId = active.id as string;
-    const overId = over.id as string;
-
-    const activeTaskItem = localTasks.find((t) => t.id === activeId);
-    if (!activeTaskItem) return;
-
-    // Determine the target column status
-    let targetStatus: TaskStatus;
-
-    // Check if we're over a column directly
-    if (COLUMNS.includes(overId as TaskStatus)) {
-      targetStatus = overId as TaskStatus;
-    } else {
-      // We're over another task – find its status
-      const overTask = localTasks.find((t) => t.id === overId);
-      if (!overTask) return;
-      targetStatus = overTask.status;
+  const handleDragEnd = ({ over }: DragEndEvent) => {
+    setGezogen(null);
+    if (gezogen && over && over.id !== statusVon(gezogen)) {
+      verschieben.mutate({ id: gezogen.id, json: { status: over.id as TaskStatus } });
     }
-
-    // If the task is already in this column, do nothing (reordering within column handled on drop)
-    if (activeTaskItem.status === targetStatus) return;
-
-    // Move task to the new column optimistically
-    setLocalTasks((prev) =>
-      prev.map((t) =>
-        t.id === activeId ? { ...t, status: targetStatus } : t
-      )
-    );
-  };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    setActiveTask(null);
-    const { active, over } = event;
-    if (!over) return;
-
-    const activeId = active.id as string;
-    const task = localTasks.find((t) => t.id === activeId);
-    if (!task) return;
-
-    // Find the original task from server data to check if status changed
-    const originalTask = tasks.find((t) => t.id === activeId);
-    if (!originalTask) return;
-
-    if (task.status !== originalTask.status) {
-      // Status changed → persist to backend
-      updateTask({
-        id: activeId,
-        payload: { status: task.status },
-      });
-    }
-  };
-
-  // --- Modal Handlers ---
-
-  const handleCreateNewTaskClick = () => {
-    setSelectedTask({
-      id: "",
-      title: "",
-      description: null,
-      status: "TODO",
-      priority: "MEDIUM",
-      position: 0,
-      due_date: null,
-      module_id: null,
-      is_submission: false,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      user_id: "",
-    });
-  };
-
-  const handleModalSave = (id: string, payload: TaskUpdate) => {
-    setIsSavingModal(true);
-    if (!id) {
-      createTask(
-        {
-          title: payload.title as string,
-          description: payload.description,
-          status: payload.status || "TODO",
-          priority: payload.priority,
-          due_date: payload.due_date,
-          module_id: payload.module_id,
-        },
-        {
-          onSuccess: () => {
-            setIsSavingModal(false);
-            setSelectedTask(null);
-          },
-          onError: () => setIsSavingModal(false),
-        }
-      );
-    } else {
-      updateTask(
-        { id, payload },
-        {
-          onSuccess: () => {
-            setIsSavingModal(false);
-            setSelectedTask(null);
-          },
-          onError: () => setIsSavingModal(false),
-        }
-      );
-    }
-  };
-
-  const handleModalDelete = (id: string) => {
-    setIsSavingModal(true);
-    deleteTask(id, {
-      onSuccess: () => {
-        setIsSavingModal(false);
-        setSelectedTask(null);
-      },
-      onError: () => setIsSavingModal(false),
-    });
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="mb-4 flex justify-between items-center">
-        <button
-          onClick={handleCreateNewTaskClick}
-          className="h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 flex items-center gap-2 shadow-sm"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          {t("newTask")}
-        </button>
-      </div>
-
+    <div className="space-y-4">
+      <Button onClick={() => setOffen("neu")}><Plus className="mr-2 h-4 w-4" />{t("newTask")}</Button>
+      {verschieben.isError && <Hinweis art="fehler">{verschieben.error.message || t("modal.saveError")}</Hinweis>}
       <DndContext
+        id="aufgaben"
         sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
+        collisionDetection={rectIntersection}
+        onDragStart={({ active }) => setGezogen(tasks.find((x) => x.id === active.id) ?? null)}
         onDragEnd={handleDragEnd}
+        onDragCancel={() => setGezogen(null)}
       >
-        <div className="flex gap-6 h-full overflow-x-auto pb-4">
-          {COLUMNS.map((status) => (
-            <KanbanColumn
-              key={status}
-              id={status}
-              tasks={getTasksByStatus(status)}
-              allModules={allModules}
-              onTaskClick={handleTaskClick}
-            />
-          ))}
+        <div className="flex snap-x gap-4 overflow-x-auto pb-4">
+          {TASK_STATUS.map((status) => {
+            const spalte = tasks.filter((x) => statusVon(x) === status);
+            return (
+              <Spalte key={status} status={status} anzahl={spalte.length}>
+                {spalte.map((x) => <Karte key={x.id} task={x} modul={findeModulName(gruppen, x.module_id)} onOpen={() => setOffen(x)} />)}
+              </Spalte>
+            );
+          })}
         </div>
-
-        <DragOverlay dropAnimation={null}>
-          {activeTask && (
-            <KanbanCard
-              task={activeTask}
-              moduleName={
-                activeTask.module_id
-                  ? allModules.find((m) => m.id === activeTask.module_id)?.module?.name ||
-                    allModules.find((m) => m.id === activeTask.module_id)?.custom_name ||
-                    null
-                  : null
-              }
-              onClick={() => {}}
-              isOverlay
-            />
-          )}
-        </DragOverlay>
+        <DragOverlay dropAnimation={null}>{gezogen && <Karte task={gezogen} modul={findeModulName(gruppen, gezogen.module_id)} schwebt />}</DragOverlay>
       </DndContext>
-
-      {selectedTask && (
-        <TaskModal
-          task={selectedTask}
-          onClose={() => setSelectedTask(null)}
-          onSave={handleModalSave}
-          onDelete={handleModalDelete}
-          isSaving={isSavingModal}
-        />
-      )}
+      {offen && <TaskModal task={offen === "neu" ? undefined : offen} onClose={() => setOffen(null)} />}
     </div>
   );
 }
