@@ -19,7 +19,7 @@ async def ohne_nullzeichen(request: Request) -> None:
 app = FastAPI(
     dependencies=[Depends(ohne_nullzeichen)],
     title="StudyNexus API",
-    version="0.1.0",
+    version="0.6.0",
     # Die Beschreibung der Schnittstelle ist nur beim Entwickeln offen
     docs_url=None if settings.ist_produktion else "/api/docs",
     redoc_url=None if settings.ist_produktion else "/api/redoc",

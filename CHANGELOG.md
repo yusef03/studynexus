@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v0.6.0] - 2026-12-25
+
 ### Echter Studienverlauf, PDF-Import und neue Oberfläche (2026-12-23)
 #### Added
 - **Studienverlauf**, der sich an Fehlversuche, Fristen und eigenes Tempo anpasst ([Doku](docs/architecture/studienverlauf.md))
