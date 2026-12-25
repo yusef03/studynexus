@@ -1,3 +1,5 @@
+import type { Regelwerk } from "./study";
+
 export interface AdminFaculty {
   id: string;
   name: string;
@@ -12,6 +14,16 @@ export interface AdminUniversity {
   stadt: string | null;
   bundesland: string | null;
   typ: string;
+  email_domains: string[];
+  importformat: string | null;
+}
+
+/** Termine und Beiträge eines Semesters, siehe backend/app/schemas/semesterkalender.py */
+export interface AdminSemesterkalender {
+  semester: string;
+  /** null = gilt für die ganze Hochschule */
+  program_id: string | null;
+  daten: Record<string, unknown>;
 }
 
 export interface AdminUniversityDetail extends AdminUniversity {
@@ -47,6 +59,7 @@ export interface AdminProgramDetail extends AdminProgram {
 
 export interface AdminExamRegDetail extends AdminExamReg {
   module_count: number;
+  regelwerk: Regelwerk | null;
 }
 
 export interface AdminModule {

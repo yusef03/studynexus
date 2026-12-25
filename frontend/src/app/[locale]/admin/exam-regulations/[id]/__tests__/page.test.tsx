@@ -16,6 +16,7 @@ jest.mock("@tanstack/react-query", () => ({
   useQueryClient: jest.fn(),
 }));
 jest.mock("next/navigation", () => ({
+  useParams: () => ({ id: "er-1" }),
   useRouter: jest.fn(),
 }));
 jest.mock("next-intl", () => {
@@ -57,6 +58,12 @@ const mockMessages = {
       programLabel: "Program",
       searchPlaceholder: "Search...",
       jsonImport: "JSON Import",
+      regelwerkInvalid: "Invalid JSON",
+      importNotArray: "Expected a JSON array",
+      regelwerk: "Rules",
+      regelwerkDesc: "Rules",
+      regelwerkEmpty: "None",
+      regelwerkEdit: "Edit rules",
       addModule: "Add Module",
       noModules: "No modules",
       colKuerzel: "Short",
@@ -174,7 +181,7 @@ describe("AdminExamRegDetailPage", () => {
   const renderPage = () => {
     return render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminExamRegDetailPage params={{ id: "er-1" }} />
+        <AdminExamRegDetailPage />
       </NextIntlClientProvider>
     );
   };
@@ -187,7 +194,7 @@ describe("AdminExamRegDetailPage", () => {
     (useAdminExamReg as jest.Mock).mockReturnValue({ data: null, isLoading: false, error: new Error("Fail") });
     rerender(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminExamRegDetailPage params={{ id: "er-1" }} />
+        <AdminExamRegDetailPage />
       </NextIntlClientProvider>
     );
     expect(screen.getByText("Not found")).toBeInTheDocument();
@@ -492,7 +499,7 @@ describe("AdminExamRegDetailPage", () => {
 
     rerender(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminExamRegDetailPage params={{ id: "er-1" }} />
+        <AdminExamRegDetailPage />
       </NextIntlClientProvider>
     );
 

@@ -22,7 +22,7 @@ function SectionCard({ title, icon: Icon, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border bg-card p-4 sm:p-5 space-y-3">
+    <div className="rounded-xl border bg-card shadow-sm p-4 sm:p-5 space-y-3">
       <h2 className="flex items-center gap-2 text-sm font-semibold">
         <Icon className="h-4 w-4 text-muted-foreground" />
         {title}

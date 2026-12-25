@@ -2,91 +2,64 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Hinweis } from "@/components/ui/feedback";
+import { useAbsenden } from "@/hooks/useAbsenden";
+import { api } from "@/lib/api";
+import { CodeField } from "./fields";
 
-interface VerifyFormProps {
+interface Props {
   locale: string;
   email: string;
+  /** Das Backend bestätigt nur zusammen mit dem Passwort, sonst könnte man fremde Adressen belegen. */
+  password: string;
+  /** Beim Anmelden wurde noch keine E-Mail verschickt */
+  codeAnfordern?: boolean;
 }
 
-export function VerifyForm({ locale, email }: VerifyFormProps) {
+export function VerifyForm({ locale, email, password, codeAnfordern = false }: Props) {
+  const t = useTranslations("auth.verify");
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const client = useQueryClient();
   const [code, setCode] = useState("");
+  const [gesendet, setGesendet] = useState(!codeAnfordern);
+  const [erneut, setErneut] = useState(false);
+  const { absenden, laeuft, fehler } = useAbsenden(t("failed"));
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setLoading(true);
+    absenden(async () => {
+      await api("auth/verify", { method: "POST", json: { email, password, code } });
+      client.clear();
+      router.push(`/${locale}/dashboard/setup`);
+      router.refresh();
+    });
+  };
 
-    try {
-      const res = await fetch("/api/auth/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-studynexus-client": "true" },
-        body: JSON.stringify({ email, code }),
-      });
-
-      if (!res.ok) {
-        const body = await res.json();
-        let errorMessage = "Verifizierung fehlgeschlagen";
-        if (Array.isArray(body.detail) && body.detail.length > 0) {
-          errorMessage = body.detail[0].msg;
-        } else if (typeof body.detail === "string") {
-          errorMessage = body.detail;
-        }
-        setError(errorMessage);
-        setLoading(false);
-        return;
-      }
-
-      // Success
-      router.push(`/${locale}/login?verified=1`);
-    } catch {
-      setError("Ein Netzwerkfehler ist aufgetreten.");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const sendeCode = () =>
+    absenden(async () => {
+      await api("auth/code", { method: "POST", json: { email, password } });
+      setErneut(gesendet);
+      setGesendet(true);
+    });
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold tracking-tight">E-Mail verifizieren</h2>
-        <p className="text-sm text-muted-foreground mt-2">
-          Wir haben einen 6-stelligen Code an <br/>
-          <strong className="text-foreground">{email}</strong> gesendet.
-        </p>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="code" className="sr-only">Verifizierungscode</Label>
-        <Input
-          id="code"
-          name="code"
-          type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          maxLength={6}
-          required
-          autoComplete="one-time-code"
-          placeholder="123456"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          className="text-center text-3xl font-mono tracking-[0.5em] h-16"
-        />
-      </div>
-
-      {error && (
-        <p role="alert" className="text-sm text-destructive text-center font-medium">
-          {error}
-        </p>
+      <p className="text-center text-sm text-muted-foreground">
+        {t.rich(gesendet ? "sent" : "needed", { email, b: (text) => <strong className="break-all text-foreground">{text}</strong> })}
+      </p>
+      {gesendet && <CodeField value={code} onChange={setCode} />}
+      {fehler && <Hinweis art="fehler">{fehler}</Hinweis>}
+      {erneut && !fehler && <Hinweis art="erfolg">{t("resent")}</Hinweis>}
+      {gesendet && (
+        <Button type="submit" className="w-full" disabled={laeuft || code.length !== 6}>
+          {laeuft ? t("loading") : t("submit")}
+        </Button>
       )}
-
-      <Button type="submit" className="w-full h-12 text-lg mt-4" disabled={loading || code.length !== 6}>
-        {loading ? "Wird verifiziert..." : "Verifizieren"}
+      <Button type="button" variant={gesendet ? "ghost" : "default"} className="w-full" onClick={sendeCode} disabled={laeuft}>
+        {gesendet ? t("resend") : t("send")}
       </Button>
     </form>
   );

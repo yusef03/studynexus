@@ -2,13 +2,13 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useAdminExamReg, useAdminModules } from "@/hooks/admin/useAdminModules";
 import { useAdminSession } from "@/hooks/useAdminSession";
-import { adminMutate } from "@/lib/adminFetch";
+import { AdminError, adminMutate } from "@/lib/adminFetch";
 import { AdminFormModal } from "@/components/admin/AdminFormModal";
 import { ArchiveDialog } from "@/components/admin/ArchiveDialog";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -19,7 +19,7 @@ type ModuleFilter = "all" | "active" | "archived";
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border bg-card p-4 sm:p-5">
+    <div className="rounded-xl border bg-card shadow-sm p-4 sm:p-5">
       <h2 className="text-sm font-semibold mb-3">{title}</h2>
       {children}
     </div>
@@ -41,10 +41,8 @@ const EMPTY_MODULE = {
   gewichtung: "1", has_prerequisites: false, pruefungsart: "", sws: "",
 };
 
-interface Props { params: { id: string } }
-
-export default function AdminExamRegDetailPage({ params }: Props) {
-  const { id } = params;
+export default function AdminExamRegDetailPage() {
+  const { id } = useParams<{ id: string }>();
   const t = useTranslations("admin.examRegs");
   const tm = useTranslations("admin.modules");
   const tc = useTranslations("admin.common");
@@ -79,6 +77,12 @@ export default function AdminExamRegDetailPage({ params }: Props) {
   const [importSaving, setImportSaving] = useState(false);
   const [importResult, setImportResult] = useState<{ created: number; skipped: number; errors: string[] } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+
+  // ── Regelwerk ──
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [rulesJson, setRulesJson] = useState("");
+  const [rulesSaving, setRulesSaving] = useState(false);
+  const [rulesError, setRulesError] = useState<string | null>(null);
 
   // ── archive / restore ──
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -152,11 +156,11 @@ export default function AdminExamRegDetailPage({ params }: Props) {
     try {
       parsed = JSON.parse(importJson);
     } catch {
-      setImportError("Invalid JSON");
+      setImportError(t("regelwerkInvalid"));
       return;
     }
     if (!Array.isArray(parsed)) {
-      setImportError("Expected a JSON array");
+      setImportError(t("importNotArray"));
       return;
     }
     setImportSaving(true);
@@ -171,6 +175,33 @@ export default function AdminExamRegDetailPage({ params }: Props) {
       setImportJson("");
     } finally {
       setImportSaving(false);
+    }
+  }
+
+  function openRules() {
+    setRulesJson(JSON.stringify(er?.regelwerk ?? {}, null, 2));
+    setRulesError(null);
+    setRulesOpen(true);
+  }
+
+  async function handleRulesSave() {
+    setRulesError(null);
+    let regelwerk: unknown;
+    try {
+      regelwerk = JSON.parse(rulesJson);
+    } catch {
+      setRulesError(t("regelwerkInvalid"));
+      return;
+    }
+    setRulesSaving(true);
+    try {
+      await adminMutate(`exam-regulations/${id}`, "PATCH", { body: { regelwerk } });
+      qc.invalidateQueries({ queryKey: ["admin-exam-reg", id] });
+      setRulesOpen(false);
+    } catch (e) {
+      setRulesError(e instanceof AdminError ? e.detail : String(e));
+    } finally {
+      setRulesSaving(false);
     }
   }
 
@@ -269,6 +300,12 @@ export default function AdminExamRegDetailPage({ params }: Props) {
             }
           />
         </dl>
+      </SectionCard>
+
+      {/* Regelwerk */}
+      <SectionCard title={t("regelwerk")}>
+        <p className="text-sm text-muted-foreground mb-3">{er.regelwerk ? t("regelwerkDesc") : t("regelwerkEmpty")}</p>
+        <Button size="sm" variant="outline" onClick={openRules}>{t("regelwerkEdit")}</Button>
       </SectionCard>
 
       {/* Module Catalog */}
@@ -446,7 +483,7 @@ export default function AdminExamRegDetailPage({ params }: Props) {
           <textarea
             value={importJson}
             onChange={(e) => setImportJson(e.target.value)}
-            placeholder={t("jsonImportPlaceholder")}
+            placeholder={t.raw("jsonImportPlaceholder")}
             rows={8}
             className="w-full rounded-md border bg-background px-3 py-2 text-xs font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-y"
           />
@@ -459,6 +496,29 @@ export default function AdminExamRegDetailPage({ params }: Props) {
               )}
             </p>
           )}
+        </div>
+      </AdminFormModal>
+
+      {/* Regelwerk Modal */}
+      <AdminFormModal
+        open={rulesOpen}
+        onClose={() => setRulesOpen(false)}
+        title={t("regelwerkEdit")}
+        onSubmit={handleRulesSave}
+        loading={rulesSaving}
+        submitVariant="save"
+      >
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">{t("regelwerkDesc")}</p>
+          <textarea
+            aria-label={t("regelwerk")}
+            value={rulesJson}
+            onChange={(e) => setRulesJson(e.target.value)}
+            rows={18}
+            spellCheck={false}
+            className="w-full rounded-md border bg-background px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-ring resize-y"
+          />
+          {rulesError && <p role="alert" className="text-xs text-red-500 whitespace-pre-line">{rulesError}</p>}
         </div>
       </AdminFormModal>
 

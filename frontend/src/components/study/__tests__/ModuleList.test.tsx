@@ -1,181 +1,82 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { ModuleList } from "../ModuleList";
-import type { StudentModulesBySemester } from "@/types/study";
+import { makeModule, mockApi, program } from "@/test/fixtures";
+import { renderApp } from "@/test/render";
 
-jest.mock("next-intl", () => ({
-  useTranslations: (ns: string) => (key: string, params?: Record<string, unknown>) => {
-    if (params && key === "semesterN") return `Semester ${params.n}`;
-    return `${ns}.${key}`;
-  },
-}));
+const GROUPS = "GET /api/me/modules";
+const base = { "GET /api/me/program": program, "GET /api/exam-regulations/er-1/modules": [] };
 
-const mockGroups: StudentModulesBySemester[] = [
-  {
-    semester: 1,
-    modules: [
-      {
-        id: "sm-1",
-        user_id: "u-1",
-        module_id: "mod-1",
-        custom_name: null,
-        custom_ects: null,
-        status: "PASSED",
-        note: 2.3,
-        versuch_nummer: 1,
-        anmelde_datum: null,
-        pruefungs_datum: null,
-        semester: "WS2024/25",
-        module: {
-          id: "mod-1",
-          exam_regulation_id: "er-1",
-          name: "Programmieren 1",
-          kuerzel: "BIN-101",
-          ects: 6,
-          semester_empfehlung: 1,
-          modul_typ: "PFLICHT",
-          ist_benotet: true,
-          max_versuche: 3,
-          gewichtung: 1.0,
-          has_prerequisites: false,
-        },
-      },
-      {
-        id: "sm-2",
-        user_id: "u-1",
-        module_id: "mod-2",
-        custom_name: null,
-        custom_ects: null,
-        status: "PLANNED",
-        note: null,
-        versuch_nummer: 1,
-        anmelde_datum: null,
-        pruefungs_datum: null,
-        semester: null,
-        module: {
-          id: "mod-2",
-          exam_regulation_id: "er-1",
-          name: "Grundlagen der Informatik",
-          kuerzel: "BIN-102",
-          ects: 6,
-          semester_empfehlung: 1,
-          modul_typ: "PFLICHT",
-          ist_benotet: true,
-          max_versuche: 3,
-          gewichtung: 1.0,
-          has_prerequisites: false,
-        },
-      },
-    ],
-  },
-];
-
-function mockFetch(data: unknown, ok = true) {
-  global.fetch = jest.fn().mockResolvedValue({
-    ok,
-    json: async () => data,
-  });
-}
-
-const createTestQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
-
-function renderWithClient(ui: React.ReactElement) {
-  return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>);
-}
+const container = makeModule({
+  id: "sm-9", module_id: "mod-9", ist_abgeleitet: true, faecher_bestanden: 1, faecher_noetig: 2,
+  module: { name: "Freie Fächer", kuerzel: "PHY-9" },
+});
+const subject = makeModule({ id: "sm-10", module_id: null, custom_name: "Optiklabor", custom_ects: 3, parent_module_id: "mod-9" });
 
 describe("ModuleList", () => {
-  afterEach(() => jest.clearAllMocks());
-
-  it("shows loading text initially", () => {
-    mockFetch(mockGroups);
-    renderWithClient(<ModuleList />);
-    expect(screen.getByText("dashboard.modules.loading")).toBeInTheDocument();
-  });
-
-  it("renders semester heading and modules", async () => {
-    mockFetch(mockGroups);
-    renderWithClient(<ModuleList />);
-    await waitFor(() => {
-      expect(screen.getByText("Semester 1")).toBeInTheDocument();
-      expect(screen.getByText("Programmieren 1")).toBeInTheDocument();
-      expect(screen.getByText("Grundlagen der Informatik")).toBeInTheDocument();
+  it("zeigt Module mit Kürzel, Note, Prüfungsart und Überschriften", async () => {
+    mockApi({
+      ...base,
+      [GROUPS]: [
+        { semester: "2024W", fachsemester: 1, modules: [makeModule({ status: "PASSED", note: 2.3, zaehlt_fuer_abschluss: true })] },
+        { semester: null, fachsemester: null, modules: [makeModule({ id: "sm-2", module_id: "mod-2", module: { name: "Optik", kuerzel: null } })] },
+      ],
     });
+    renderApp(<ModuleList />);
+    expect(screen.getByText("Module werden geladen…")).toBeInTheDocument();
+    expect(await screen.findByText("WiSe 2024/25")).toBeInTheDocument();
+    expect(screen.getByText("Noch ohne Platz")).toBeInTheDocument();
+    expect(screen.getByText("PHY-1")).toBeInTheDocument();
+    expect(screen.getByText("2,3")).toBeInTheDocument();
+    expect(await screen.findAllByText("Klausur")).toHaveLength(2);
   });
 
-  it("renders kuerzel for modules that have it", async () => {
-    mockFetch(mockGroups);
-    renderWithClient(<ModuleList />);
-    await waitFor(() => {
-      expect(screen.getByText("BIN-101")).toBeInTheDocument();
+  it("stellt eigene Fächer unter ihr Sammelmodul", async () => {
+    mockApi({ ...base, [GROUPS]: [{ semester: "2026W", fachsemester: 5, modules: [container] }, { semester: null, fachsemester: null, modules: [subject] }] });
+    renderApp(<ModuleList />);
+    const section = (await screen.findByText("WiSe 2026/27")).closest("section")!;
+    expect(within(section).getByText("Optiklabor")).toBeInTheDocument();
+    expect(within(section).getByText("1 von 2 Fächern bestanden")).toBeInTheDocument();
+    expect(screen.queryByText("Noch ohne Platz")).not.toBeInTheDocument();
+  });
+
+  it("macht Fehlversuche und nicht zählende Module sichtbar", async () => {
+    mockApi({
+      ...base,
+      [GROUPS]: [{
+        semester: "2026W", fachsemester: 5,
+        modules: [
+          makeModule({ id: "a", status: "FAILED", fehlversuche: 2 }),
+          makeModule({ id: "b", module_id: "b", status: "FAILED", fehlversuche: 4, endgueltig_nicht_bestanden: true }),
+          makeModule({ id: "c", module_id: "c", status: "PASSED", note: 1 }),
+        ],
+      }],
     });
+    renderApp(<ModuleList />);
+    expect(await screen.findByText("2 von 4 Versuchen verbraucht")).toBeInTheDocument();
+    expect(screen.getByText("endgültig nicht bestanden")).toBeInTheDocument();
+    expect(screen.getByText("zählt nicht für den Abschluss")).toBeInTheDocument();
+    expect(screen.getByText("5. Semester · läuft gerade")).toBeInTheDocument();
   });
 
-  it("renders PASSED status badge", async () => {
-    mockFetch(mockGroups);
-    renderWithClient(<ModuleList />);
-    await waitFor(() => {
-      expect(screen.getByText("dashboard.modules.status.PASSED")).toBeInTheDocument();
-    });
+  it("öffnet und schließt die Dialoge", async () => {
+    mockApi({ ...base, [GROUPS]: [{ semester: "2024W", fachsemester: 1, modules: [makeModule()] }], "PUT /api/me/modules/sm-1": makeModule() });
+    renderApp(<ModuleList />);
+    fireEvent.click(await screen.findByText("Modul hinzufügen"));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Modul hinzufügen");
+    fireEvent.click(screen.getByText("Abbrechen"));
+    fireEvent.click(screen.getByText("Mechanik"));
+    expect(screen.getByRole("dialog", { name: "Mechanik" })).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Speichern"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("renders note for passed modules", async () => {
-    mockFetch(mockGroups);
-    renderWithClient(<ModuleList />);
-    await waitFor(() => {
-      expect(screen.getByText("2.3")).toBeInTheDocument();
-    });
-  });
-
-  it("shows empty state when no modules", async () => {
-    mockFetch([]);
-    renderWithClient(<ModuleList />);
-    await waitFor(() => {
-      expect(screen.getByText("dashboard.modules.noModules")).toBeInTheDocument();
-    });
-  });
-
-  it("shows error on fetch failure", async () => {
-    mockFetch({}, false);
-    renderWithClient(<ModuleList />);
-    await waitFor(() => {
-      expect(screen.getByText("dashboard.modules.loadError")).toBeInTheDocument();
-    });
-  });
-
-  it("opens modal when module row is clicked", async () => {
-    mockFetch(mockGroups);
-    renderWithClient(<ModuleList />);
-    await waitFor(() => screen.getByText("Programmieren 1"));
-
-    fireEvent.click(screen.getByText("Programmieren 1").closest("button")!);
-    expect(screen.getByText("dashboard.modal.title")).toBeInTheDocument();
-  });
-
-  it("shows add module button after loading", async () => {
-    mockFetch(mockGroups);
-    renderWithClient(<ModuleList />);
-    await waitFor(() => {
-      expect(screen.getByText("dashboard.modules.addButton")).toBeInTheDocument();
-    });
-  });
-
-  it("opens modal, saves module, and closes modal", async () => {
-    const saved = { ...mockGroups[0].modules[0], status: "PASSED" as const, note: 2.0 };
-    global.fetch = jest.fn()
-      .mockResolvedValueOnce({ ok: true, json: async () => mockGroups })
-      .mockResolvedValueOnce({ ok: true, json: async () => saved })
-      .mockResolvedValue({ ok: true, json: async () => mockGroups });
-
-    renderWithClient(<ModuleList />);
-    await waitFor(() => screen.getByText("Programmieren 1"));
-
-    fireEvent.click(screen.getByText("Programmieren 1").closest("button")!);
-    expect(screen.getByText("dashboard.modal.title")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText("dashboard.modal.save"));
-
-    await waitFor(() => {
-      expect(screen.queryByText("dashboard.modal.title")).not.toBeInTheDocument();
-    });
+  it("meldet leere Listen und Ladefehler", async () => {
+    mockApi({ ...base, [GROUPS]: [] });
+    const { unmount } = renderApp(<ModuleList />);
+    expect(await screen.findByText("Keine Module vorhanden")).toBeInTheDocument();
+    unmount();
+    mockApi(base);
+    renderApp(<ModuleList />);
+    expect(await screen.findByText("Fehler beim Laden der Module")).toBeInTheDocument();
   });
 });

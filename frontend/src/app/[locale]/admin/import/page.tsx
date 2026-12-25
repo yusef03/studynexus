@@ -105,7 +105,7 @@ export default function AdminImportPage() {
       </div>
 
       {/* JSON Import section */}
-      <div className="rounded-lg border bg-card p-4 sm:p-5 space-y-4">
+      <div className="rounded-xl border bg-card shadow-sm p-4 sm:p-5 space-y-4">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <FileJson className="h-4 w-4 text-muted-foreground" />
           {t("jsonSection")}
@@ -131,7 +131,7 @@ export default function AdminImportPage() {
             value={jsonText}
             onChange={(e) => { setJsonText(e.target.value); setParseError(null); setPreview(null); }}
             rows={10}
-            placeholder={t("jsonPlaceholder")}
+            placeholder={t.raw("jsonPlaceholder")}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-y"
           />
         </div>

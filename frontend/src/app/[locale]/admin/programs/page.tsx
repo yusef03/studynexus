@@ -119,7 +119,7 @@ export default function AdminProgramsPage() {
             <button
               key={prog.id}
               onClick={() => router.push(`/${locale}/admin/programs/${prog.id}`)}
-              className="w-full flex items-center gap-4 rounded-lg border bg-card hover:bg-muted/40 transition-colors px-4 py-3 text-left"
+              className="w-full flex items-center gap-4 rounded-xl border bg-card shadow-sm hover:bg-muted/40 transition-colors px-4 py-3 text-left"
             >
               <GraduationCap className="h-5 w-5 text-muted-foreground shrink-0" />
               <div className="flex-1 min-w-0">

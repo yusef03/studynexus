@@ -70,7 +70,7 @@ describe("AdminDashboardPage", () => {
   const renderPage = () => {
     return render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <DashboardPage params={{ locale: "de" }} />
+        <DashboardPage />
       </NextIntlClientProvider>
     );
   };

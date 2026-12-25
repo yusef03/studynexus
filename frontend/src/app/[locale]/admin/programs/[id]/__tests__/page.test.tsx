@@ -16,6 +16,7 @@ jest.mock("@tanstack/react-query", () => ({
   useQueryClient: jest.fn(),
 }));
 jest.mock("next/navigation", () => ({
+  useParams: () => ({ id: "prog-1" }),
   useRouter: jest.fn(),
 }));
 jest.mock("next-intl", () => {
@@ -132,7 +133,7 @@ describe("AdminProgramDetailPage", () => {
   const renderPage = () => {
     return render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminProgramDetailPage params={{ id: "prog-1" }} />
+        <AdminProgramDetailPage />
       </NextIntlClientProvider>
     );
   };
@@ -141,7 +142,7 @@ describe("AdminProgramDetailPage", () => {
     (useAdminProgram as jest.Mock).mockReturnValue({ data: null, isLoading: true, error: null });
     const { container, rerender } = render(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminProgramDetailPage params={{ id: "prog-1" }} />
+        <AdminProgramDetailPage />
       </NextIntlClientProvider>
     );
     expect(container.querySelector(".animate-spin")).toBeInTheDocument();
@@ -149,7 +150,7 @@ describe("AdminProgramDetailPage", () => {
     (useAdminProgram as jest.Mock).mockReturnValue({ data: null, isLoading: false, error: true });
     rerender(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminProgramDetailPage params={{ id: "prog-1" }} />
+        <AdminProgramDetailPage />
       </NextIntlClientProvider>
     );
     expect(screen.getByText("Program not found")).toBeInTheDocument();
@@ -282,7 +283,7 @@ describe("AdminProgramDetailPage", () => {
     
     rerender(
       <NextIntlClientProvider locale="de" messages={mockMessages}>
-        <AdminProgramDetailPage params={{ id: "prog-1" }} />
+        <AdminProgramDetailPage />
       </NextIntlClientProvider>
     );
 

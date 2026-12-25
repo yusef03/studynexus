@@ -1,350 +1,213 @@
 "use client";
 
-/**
- * StudyPlanBoard — personal study planning view.
- *
- * Data model:
- *   plan_semester (StudentModule) — written ONLY here. null = auto-position.
- *   semester      (StudentModule) — written ONLY by the grade-tracking flow.
- *
- * Display logic (per module):
- *   if plan_semester is set          → place in that column
- *   else if semester_empfehlung set  → place in the recommended column
- *   else                             → "Ungeplant"
- *
- * This means:
- * - PFLICHT modules auto-populate into their recommended semesters on first load.
- * - WAHLPFLICHT/ERGAENZEND modules with no recommendation land in "Ungeplant".
- * - The user can drag any module anywhere; only plan_semester is persisted.
- * - The Modules page (/modules) is completely unaffected.
- * - New modules added anywhere appear here automatically on next data sync.
- */
-
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState } from "react";
 import {
-  DndContext,
-  DragOverlay,
-  rectIntersection,
-  PointerSensor,
-  KeyboardSensor,
-  useSensor,
-  useSensors,
-  useDraggable,
-  useDroppable,
-  type DragStartEvent,
+  DndContext, DragOverlay, KeyboardSensor, PointerSensor, rectIntersection, useDraggable, useDroppable, useSensor, useSensors,
   type DragEndEvent,
-  type DragOverEvent,
 } from "@dnd-kit/core";
-import { useUserModules } from "@/hooks/queries/useUserModules";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { StudentModuleResponse } from "@/types/study";
-import { Loader2, Plus, GripVertical } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { AlertTriangle, GripVertical, Plus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Hinweis, Laden } from "@/components/ui/feedback";
+import { usePlan, useUpdateModule } from "@/hooks/queries/study";
+import { formatTag } from "@/lib/datum";
+import { formatNote } from "@/lib/regelwerk";
+import { semesterLabel, semesterPlus } from "@/lib/semesterUtils";
+import { cn } from "@/lib/utils";
+import type { PlanEintrag, PlanResponse, PlanSemester, StudiengangStatus } from "@/types/study";
+import { ModuleDialog } from "./ModuleDialog";
+import { PlanSummary } from "./PlanSummary";
 
-// ─── Helper ──────────────────────────────────────────────────
-/**
- * Determines which column a module belongs to in the StudyPlanBoard.
- * Reads plan_semester first, falls back to semester_empfehlung, then "Ungeplant".
- */
-function getDisplaySemester(mod: StudentModuleResponse): string {
-  if (mod.plan_semester) return mod.plan_semester;
-  if (mod.module?.semester_empfehlung) return mod.module.semester_empfehlung.toString();
-  return "Ungeplant";
-}
+const RAND: Record<StudiengangStatus, string> = {
+  PLANNED: "border-l-muted-foreground/30",
+  REGISTERED: "border-l-blue-500",
+  PASSED: "border-l-green-500",
+  FAILED: "border-l-red-500",
+};
 
-// ─── LocalModule — plan_semester overlaid as `semester` for column filtering ─
-// We keep a local flat list where `semester` holds the current display position.
-// This avoids passing a separate field through every sub-component.
-type LocalModule = StudentModuleResponse & { semester: string };
-
-// ─── Module Card ─────────────────────────────────────────────
-interface CardProps {
-  mod: LocalModule;
-  isOverlay?: boolean;
-}
-
-const StudyPlanCard = React.memo(function StudyPlanCard({ mod, isOverlay }: CardProps) {
-  const t = useTranslations("dashboard.studyPlan.board");
-
+function Karte({ eintrag: e, onOpen, schwebt }: { eintrag: PlanEintrag; onOpen?: () => void; schwebt?: boolean }) {
+  const t = useTranslations("dashboard.studyPlan");
+  const tStatus = useTranslations("dashboard.modules.status");
+  const locale = useLocale();
+  const name = e.name ?? t("openChoice");
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: mod.id,
-    data: { type: "module", module: mod },
+    id: e.student_module_id ?? "", disabled: !e.verschiebbar || schwebt, data: { name },
   });
+
+  const info = [
+    e.status !== "PLANNED" && tStatus(e.status),
+    e.note !== null && formatNote(e.note, locale),
+    e.versuch_nummer > 1 && e.status !== "PASSED" && t("attempt", { n: e.versuch_nummer }),
+    e.pruefungs_datum && e.status === "REGISTERED" && formatTag(e.pruefungs_datum, locale, { day: "2-digit", month: "2-digit" }),
+  ].filter(Boolean).join(" · ");
 
   return (
     <div
-      ref={setNodeRef}
-      style={{ opacity: isDragging ? 0 : 1, touchAction: "none" }}
-      className={`bg-card p-3 rounded-lg shadow-sm border relative group transition-all ${
-        isOverlay ? "shadow-xl scale-[1.03] rotate-[1.5deg] border-primary/50" : ""
-      } hover:border-primary/50`}
+      ref={schwebt ? undefined : setNodeRef}
+      className={cn(
+        "relative rounded-lg border border-l-4 bg-card shadow-sm", RAND[e.status],
+        e.offene_wahl && "border-dashed", isDragging && "opacity-30", schwebt && "rotate-1 shadow-xl",
+      )}
     >
-      <button
-        {...attributes}
-        {...listeners}
-        className="absolute top-2 right-2 p-1 rounded-md text-muted-foreground/40 hover:text-muted-foreground hover:bg-muted transition-colors cursor-grab active:cursor-grabbing"
-        aria-label="Drag handle"
-      >
-        <GripVertical className="w-3.5 h-3.5" />
+      <button type="button" onClick={onOpen} disabled={!onOpen} className="w-full p-3 text-left enabled:hover:bg-muted/40">
+        <span className={cn("line-clamp-2 pr-6 text-sm font-medium", e.offene_wahl && "text-muted-foreground")}>{name}</span>
+        <span className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>{[e.kuerzel, info].filter(Boolean).join(" · ")}</span>
+          <span className="shrink-0">{e.ects} ECTS</span>
+        </span>
+        {e.wiederholen_bis && e.status !== "PASSED" && (
+          <span className="mt-1.5 block text-xs text-muted-foreground">{t("retakeBy", { sem: semesterLabel(e.wiederholen_bis, locale) })}</span>
+        )}
+        {e.hinweise.map((h) => (
+          <span key={h} className="mt-1.5 flex items-start gap-1 text-xs text-amber-700 dark:text-amber-400">
+            <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+            {t(`hints.${h}`)}
+          </span>
+        ))}
       </button>
-
-      <p className="font-medium text-sm line-clamp-2 pr-6">
-        {mod.module?.name || mod.custom_name}
-      </p>
-      <div className="mt-2 flex justify-between items-center">
-        <span className="text-[10px] uppercase text-muted-foreground font-semibold">
-          {mod.module?.kuerzel || t("custom")}
-        </span>
-        <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">
-          {mod.module?.ects || mod.custom_ects} ECTS
-        </span>
-      </div>
+      {e.verschiebbar && (
+        <button
+          type="button" {...attributes} {...listeners}
+          className="absolute right-1.5 top-1.5 cursor-grab touch-none rounded p-1 text-muted-foreground/50 hover:bg-muted hover:text-foreground active:cursor-grabbing"
+          aria-label={t("move", { name })}
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
-});
-
-// ─── Semester Column ─────────────────────────────────────────
-interface ColumnProps {
-  id: string;
-  title: string;
-  modules: LocalModule[];
-  totalEcts: number;
-  isOver: boolean;
 }
 
-const StudyPlanColumn = React.memo(function StudyPlanColumn({
-  id,
-  title,
-  modules,
-  totalEcts,
-  isOver,
-}: ColumnProps) {
-  const t = useTranslations("dashboard.studyPlan.board");
+interface SpalteProps {
+  id: string;
+  titel: string;
+  untertitel: string;
+  ects: number;
+  eintraege: PlanEintrag[];
+  zustand: "vergangen" | "jetzt" | "kommt";
+  onOpen: (id: string) => void;
+}
 
-  const { setNodeRef } = useDroppable({
-    id,
-    data: { type: "column", semester: id },
-  });
-
+function Spalte({ id, titel, untertitel, ects, eintraege, zustand, onOpen }: SpalteProps) {
+  const t = useTranslations("dashboard.studyPlan");
+  // Nachträglich in ein vergangenes Semester planen ergibt keinen Sinn
+  const { setNodeRef, isOver } = useDroppable({ id, disabled: zustand === "vergangen" });
   return (
-    <div
+    <section
       ref={setNodeRef}
-      className={`flex-shrink-0 w-80 flex flex-col bg-muted/20 rounded-xl overflow-hidden border transition-colors ${
-        isOver ? "bg-primary/5 ring-2 ring-primary/30 ring-inset" : ""
-      }`}
+      aria-label={titel}
+      aria-current={zustand === "jetzt" ? "date" : undefined}
+      className={cn(
+        "flex w-[17rem] shrink-0 snap-start flex-col rounded-xl border bg-muted/20",
+        zustand === "jetzt" && "border-primary/60 bg-primary/5", isOver && "ring-2 ring-primary",
+      )}
     >
-      <div className="p-4 border-b bg-card flex justify-between items-center">
-        <h3 className="font-semibold">{title}</h3>
-        <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full font-medium">
-          {totalEcts} ECTS
-        </span>
-      </div>
-      <div className="flex-1 p-3 overflow-y-auto space-y-3 min-h-[150px]">
-        {modules.map((mod) => (
-          <StudyPlanCard key={mod.id} mod={mod} />
+      <header className="flex items-start justify-between gap-2 border-b px-4 py-3">
+        <div>
+          <h2 className="text-sm font-semibold">{titel}</h2>
+          <p className="text-xs text-muted-foreground">{untertitel}{zustand === "jetzt" && ` · ${t("now")}`}</p>
+        </div>
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{ects} ECTS</span>
+      </header>
+      <div className="min-h-32 flex-1 space-y-2 p-3">
+        {eintraege.map((e, i) => (
+          <Karte key={e.student_module_id ?? `offen-${i}`} eintrag={e} onOpen={e.student_module_id ? () => onOpen(e.student_module_id!) : undefined} />
         ))}
-        {modules.length === 0 && (
-          <div className="h-20 border-2 border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center text-muted-foreground/50 text-sm">
-            {t("dropHere")}
-          </div>
+        {eintraege.length === 0 && zustand !== "vergangen" && (
+          <p className="rounded-lg border-2 border-dashed py-6 text-center text-sm text-muted-foreground">{t("dropHere")}</p>
         )}
       </div>
-    </div>
+    </section>
   );
-});
+}
 
-// ─── Main Board ──────────────────────────────────────────────
-export function StudyPlanBoard() {
-  const t = useTranslations("dashboard.studyPlan.board");
-  const { data: groupedModules, isLoading } = useUserModules();
-  const queryClient = useQueryClient();
-
-  const [extraSemesters, setExtraSemesters] = useState(0);
-  const [activeModule, setActiveModule] = useState<LocalModule | null>(null);
-  const [overColumnId, setOverColumnId] = useState<string | null>(null);
-  const [localModules, setLocalModules] = useState<LocalModule[]>([]);
-
-  // Flatten server data into a local list.
-  // `semester` on each LocalModule reflects the StudyPlanBoard display position
-  // (plan_semester → semester_empfehlung → "Ungeplant"), NOT the grade-tracking semester.
-  useEffect(() => {
-    if (!groupedModules) return;
-    const flat: LocalModule[] = groupedModules.flatMap((g) =>
-      g.modules.map((m) => ({
-        ...m,
-        semester: getDisplaySemester(m),
-      }))
-    );
-    setLocalModules(flat);
-  }, [groupedModules]);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor)
-  );
-
-  // Persists plan_semester to backend. Uses model_fields_set on the backend
-  // so we can explicitly set plan_semester = null (reset to auto-position).
-  const savePlanSemester = useMutation({
-    mutationFn: async ({ smId, planSemester }: { smId: string; planSemester: string | null }) => {
-      const res = await fetch(`/api/study/modules/${smId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "x-studynexus-client": "true",
-        },
-        body: JSON.stringify({ plan_semester: planSemester }),
-      });
-      if (!res.ok) throw new Error("Failed to save plan semester");
-      return res.json();
-    },
-    onError: () => {
-      // On failure, re-sync from server (rollback the optimistic update)
-      queryClient.invalidateQueries({ queryKey: ["userModules"] });
-    },
-    onSettled: () => {
-      // Always re-sync after mutation to get the canonical server state
-      queryClient.invalidateQueries({ queryKey: ["userModules"] });
-    },
+/** Legt eine laufende Verschiebung schon über den Plan, bis das Backend neu gerechnet hat. */
+function mitVerschiebung(plan: PlanResponse, extra: number, id: string | undefined, ziel: string | null | undefined): PlanSemester[] {
+  const letztes = plan.semester[plan.semester.length - 1];
+  const spalten = [
+    ...plan.semester,
+    ...Array.from({ length: extra }, (_, i): PlanSemester => ({
+      semester: semesterPlus(letztes.semester, i + 1), fachsemester: letztes.fachsemester + i + 1, ects: 0, eintraege: [],
+    })),
+  ];
+  const eintrag = plan.semester.flatMap((s) => s.eintraege).concat(plan.ohne_platz).find((e) => id && e.student_module_id === id);
+  if (!eintrag || !ziel) return spalten;
+  return spalten.map((s) => {
+    const rest = s.eintraege.filter((e) => e !== eintrag);
+    const eintraege = s.semester === ziel ? [...rest, eintrag] : rest;
+    return { ...s, eintraege, ects: eintraege.reduce((summe, e) => summe + e.ects, 0) };
   });
+}
 
-  // Build columns from localModules.
-  // Columns 1–(6+extras) are always shown; extra semesters from data are added dynamically.
-  const columns = useMemo(() => {
-    const sems = new Set<string>();
-    for (let i = 1; i <= 6 + extraSemesters; i++) sems.add(i.toString());
-    sems.add("Ungeplant");
+/** Beim Öffnen steht das laufende Semester vorne, die alten liegen links davon. */
+function zeigeLaufendesSemester(leiste: HTMLDivElement | null) {
+  const spalte = leiste?.querySelector<HTMLElement>("[aria-current]");
+  if (leiste && spalte) leiste.scrollLeft = spalte.offsetLeft - leiste.offsetLeft;
+}
 
-    // Include any semesters already present in the data (e.g. from previous sessions
-    // or semesters > 6 that the user created before)
-    localModules.forEach((m) => {
-      if (m.semester && m.semester !== "Ungeplant") sems.add(m.semester);
-    });
+export function StudyPlanBoard() {
+  const t = useTranslations("dashboard.studyPlan");
+  const locale = useLocale();
+  const { data: plan, isError } = usePlan();
+  const verschieben = useUpdateModule();
+  const [extra, setExtra] = useState(0);
+  const [gezogen, setGezogen] = useState<PlanEintrag | null>(null);
+  const [offen, setOffen] = useState<string | null>(null);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }), useSensor(KeyboardSensor));
 
-    return Array.from(sems)
-      .sort((a, b) => {
-        if (a === "Ungeplant") return 1;
-        if (b === "Ungeplant") return -1;
-        const na = parseInt(a, 10);
-        const nb = parseInt(b, 10);
-        if (!isNaN(na) && !isNaN(nb)) return na - nb;
-        return a.localeCompare(b);
-      })
-      .map((sem) => ({
-        id: sem,
-        title: sem === "Ungeplant" ? t("unplanned") : t("semester", { n: sem }),
-        modules: localModules.filter((m) => m.semester === sem),
-      }));
-  }, [localModules, extraSemesters, t]);
+  if (isError) return <Hinweis art="fehler">{t("loadError")}</Hinweis>;
+  if (!plan) return <Laden text={t("loading")} />;
 
-  // ─── DnD handlers ────────────────────────────────────────
-  const handleDragStart = useCallback((event: DragStartEvent) => {
-    const mod = event.active.data.current?.module as LocalModule | undefined;
-    if (mod) setActiveModule(mod);
-  }, []);
+  const laufend = verschieben.isPending ? verschieben.variables : undefined;
+  const spalten = mitVerschiebung(plan, extra, laufend?.id, laufend?.semester);
+  const jetzt = spalten.findIndex((s) => s.semester === plan.aktuelles_semester);
 
-  // Only update visual column highlight — NEVER setState on localModules here.
-  // Changing localModules during a drag triggers @dnd-kit measureRect which
-  // fires another DragOver → setState → measureRect → infinite loop.
-  const handleDragOver = useCallback((event: DragOverEvent) => {
-    const { over } = event;
-    if (!over) {
-      setOverColumnId(null);
-      return;
-    }
-    if (over.data.current?.type === "column") {
-      setOverColumnId(over.id as string);
-    } else if (over.data.current?.type === "module") {
-      setOverColumnId(over.data.current.module?.semester ?? null);
-    }
-  }, []);
-
-  const handleDragEnd = useCallback(
-    (event: DragEndEvent) => {
-      const { active, over } = event;
-      setActiveModule(null);
-      setOverColumnId(null);
-
-      if (!over) return;
-
-      const activeId = active.id as string;
-      const dragged = localModules.find((m) => m.id === activeId);
-      if (!dragged) return;
-
-      // Resolve drop target column
-      let targetSemester: string;
-      if (over.data.current?.type === "column") {
-        targetSemester = over.id as string;
-      } else if (over.data.current?.type === "module") {
-        targetSemester = over.data.current.module?.semester ?? "Ungeplant";
-      } else {
-        return;
-      }
-
-      if (dragged.semester === targetSemester) return;
-
-      // Optimistic local update — safe here because drag is finished
-      setLocalModules((prev) =>
-        prev.map((m) => (m.id === activeId ? { ...m, semester: targetSemester } : m))
-      );
-
-      // Determine what to store as plan_semester:
-      // "Ungeplant" → explicit unplan (stored as "Ungeplant" string, not null,
-      //   so the auto-fallback to semester_empfehlung doesn't kick back in)
-      // any number string → store it
-      savePlanSemester.mutate({ smId: activeId, planSemester: targetSemester });
-    },
-    [localModules, savePlanSemester]
-  );
-
-  if (isLoading) {
-    return (
-      <div className="h-full flex items-center justify-center">
-        <Loader2 className="animate-spin text-primary w-8 h-8" />
-      </div>
-    );
-  }
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    setGezogen(null);
+    const von = spalten.find((s) => s.eintraege.some((e) => e.student_module_id === active.id))?.semester;
+    if (over && over.id !== von) verschieben.mutate({ id: String(active.id), semester: String(over.id) });
+  };
 
   return (
-    <div className="h-full w-full overflow-x-auto flex gap-6 p-6">
+    <div className="space-y-4">
+      <PlanSummary plan={plan} />
+      {verschieben.isError && <Hinweis art="fehler">{verschieben.error.message || t("moveError")}</Hinweis>}
+      {plan.ohne_platz.length > 0 && (
+        <Hinweis art="warnung">
+          {t("unplanned", { list: plan.ohne_platz.map((e) => e.name ?? t("openChoice")).join(", ") })}
+        </Hinweis>
+      )}
       <DndContext
+        id="studienverlauf"
         sensors={sensors}
         collisionDetection={rectIntersection}
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
+        onDragStart={({ active }) => setGezogen(spalten.flatMap((s) => s.eintraege).find((e) => e.student_module_id === active.id) ?? null)}
         onDragEnd={handleDragEnd}
+        onDragCancel={() => setGezogen(null)}
       >
-        {columns.map((col) => {
-          const totalEcts = col.modules.reduce(
-            (sum, m) => sum + (m.module?.ects || m.custom_ects || 0),
-            0
-          );
-          return (
-            <StudyPlanColumn
-              key={col.id}
-              id={col.id}
-              title={col.title}
-              modules={col.modules}
-              totalEcts={totalEcts}
-              isOver={overColumnId === col.id}
+        <div ref={zeigeLaufendesSemester} className="flex snap-x gap-4 overflow-x-auto pb-4">
+          {spalten.map((s, i) => (
+            <Spalte
+              key={s.semester}
+              id={s.semester}
+              titel={semesterLabel(s.semester, locale)}
+              untertitel={t("semester", { n: s.fachsemester })}
+              ects={s.ects}
+              eintraege={s.eintraege}
+              zustand={i < jetzt ? "vergangen" : i === jetzt ? "jetzt" : "kommt"}
+              onOpen={setOffen}
             />
-          );
-        })}
-
-        <DragOverlay dropAnimation={null}>
-          {activeModule && <StudyPlanCard mod={activeModule} isOverlay />}
-        </DragOverlay>
+          ))}
+          <button
+            type="button"
+            onClick={() => setExtra(extra + 1)}
+            className="flex w-40 shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-dashed text-sm font-medium text-muted-foreground hover:border-primary/50 hover:text-primary"
+          >
+            <Plus className="h-4 w-4" />{t("addSemester")}
+          </button>
+        </div>
+        <DragOverlay dropAnimation={null}>{gezogen && <Karte eintrag={gezogen} schwebt />}</DragOverlay>
       </DndContext>
-
-      <div className="flex-shrink-0 w-80 flex flex-col items-center justify-center">
-        <button
-          onClick={() => setExtraSemesters((prev) => prev + 1)}
-          className="w-full h-20 border-2 border-dashed border-muted-foreground/30 rounded-xl flex items-center justify-center gap-2 text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          <span className="text-sm font-medium">{t("addSemester")}</span>
-        </button>
-      </div>
+      {offen && <ModuleDialog id={offen} onClose={() => setOffen(null)} />}
     </div>
   );
 }

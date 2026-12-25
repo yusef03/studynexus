@@ -1,201 +1,248 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { Lock } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Hinweis } from "@/components/ui/feedback";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
-import type { StudentModuleResponse, StudiengangStatus } from "@/types/study";
-import { useUpdateModule } from "@/hooks/queries/useUpdateModule";
+import { Select } from "@/components/ui/select";
+import { useRemoveModule, useUpdateModule, type ModulAenderung } from "@/hooks/queries/study";
+import { uhrzeit } from "@/lib/datum";
+import { modulName } from "@/lib/module";
+import { formatNote, localText, notenFuerStatus } from "@/lib/regelwerk";
+import { semesterLabel, semesterPlus } from "@/lib/semesterUtils";
+import type { StudentModuleResponse, StudiengangStatus, UserProgramResponse } from "@/types/study";
+import { PruefungsartChip } from "./PruefungsartChip";
 
-const NOTE_OPTIONS = [1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7, 4.0, 5.0];
-
-const STATUS_OPTIONS: StudiengangStatus[] = [
-  "PLANNED",
-  "REGISTERED",
-  "PASSED",
-  "FAILED",
-];
+const STATUS_OPTIONS: StudiengangStatus[] = ["PLANNED", "REGISTERED", "PASSED", "FAILED"];
+/** So viele Semester nach der Regelstudienzeit stehen noch zur Auswahl. */
+const RESERVE = 10;
 
 interface Props {
   studentModule: StudentModuleResponse;
-  open: boolean;
+  /** Kürzel des Sammelmoduls, wenn es ein eigenes Fach ist */
+  parentKuerzel?: string | null;
+  program: UserProgramResponse;
   onClose: () => void;
-  onSave: (updated: StudentModuleResponse) => void;
 }
 
-const PRUEFUNGSART_COLOR: Record<string, string> = {
-  PX: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-  EA: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  R: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
-  "BAA+Ko": "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-};
+/** Nur was sich geändert hat, damit nichts überschrieben wird, was hier niemand angefasst hat. */
+function unterschied<T extends object>(vorher: T, nachher: T): Partial<T> {
+  return Object.fromEntries(Object.entries(nachher).filter(([k, v]) => vorher[k as keyof T] !== v)) as Partial<T>;
+}
 
-export function ModuleModal({ studentModule: sm, open, onClose, onSave }: Props) {
+export function ModuleModal({ studentModule: sm, parentKuerzel = null, program, onClose }: Props) {
   const t = useTranslations("dashboard.modal");
   const tStatus = useTranslations("dashboard.modules.status");
-  const tPa = useTranslations("dashboard.modules.pruefungsart");
+  const tHint = useTranslations("dashboard.studyPlan.hints");
+  const locale = useLocale();
+  const { regelwerk } = program;
 
-  const [status, setStatus] = useState<StudiengangStatus>(sm.status);
-  const [note, setNote] = useState<string>(sm.note !== null ? sm.note.toFixed(1) : "");
+  const vorher = {
+    status: sm.status,
+    note: sm.note,
+    fehlversuche: sm.fehlversuche,
+    fehlversuch_semester: sm.fehlversuch_semester,
+    kategorie: sm.kategorie,
+    zaehlt: sm.zaehlt,
+    semester: sm.semester,
+    pruefungs_datum: sm.pruefungs_datum,
+    pruefung_von: uhrzeit(sm.pruefung_von) || null,
+    pruefung_bis: uhrzeit(sm.pruefung_bis) || null,
+    pruefung_ort: sm.pruefung_ort,
+    pruefer: sm.pruefer,
+  };
+  const [werte, setWerte] = useState(vorher);
+  const setze = (neu: Partial<typeof vorher>) => setWerte((alt) => ({ ...alt, ...neu }));
+  const [confirmRemove, setConfirmRemove] = useState(false);
 
-  const selectClass = cn(
-    "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2",
-    "text-sm ring-offset-background",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-    "disabled:cursor-not-allowed disabled:opacity-50",
-  );
-  const [error, setError] = useState<string | null>(null);
-  
   const updateModule = useUpdateModule();
+  const removeModule = useRemoveModule();
+  const busy = updateModule.isPending || removeModule.isPending;
+  const fehler = updateModule.error ?? removeModule.error;
 
-  const isBenotet = sm.module !== null
-    ? sm.module.ist_benotet
-    : (sm.custom_ist_benotet ?? true);
-  const displayName = sm.module?.name ?? sm.custom_name ?? "";
+  const { status, note, fehlversuche } = werte;
+  const benotet = sm.module ? sm.module.ist_benotet : (sm.custom_ist_benotet ?? true);
+  const noten = notenFuerStatus(regelwerk, status);
+  const failed = status === "FAILED";
+  const versuchOptionen = Array.from({ length: sm.max_versuche }, (_, i) => (failed ? i + 1 : i));
+  const kategorien = regelwerk.sammelmodule.find((s) => s.modul === parentKuerzel)?.kategorien ?? [];
+  const waehlbar = status === "PASSED" && (sm.module?.modul_typ === "WAHLPFLICHT" || !!sm.parent_module_id);
+  const entfernbar = sm.module?.modul_typ !== "PFLICHT" && sm.status !== "PASSED";
+  const mitTermin = status === "REGISTERED" || !!werte.pruefungs_datum;
 
-  if (!open) return null;
+  const anzahl = Math.max(program.program.regelstudienzeit, program.fachsemester) + RESERVE;
+  const semester = Array.from({ length: anzahl }, (_, i) => semesterPlus(program.start_semester, i));
 
-  const handleSave = () => {
-    setError(null);
-
-    const payload: { status: StudiengangStatus; note?: number } = { status };
-    if (isBenotet && note.trim()) {
-      const parsed = parseFloat(note);
-      if (!isNaN(parsed)) payload.note = parsed;
-    }
-
-    updateModule.mutate(
-      { id: sm.id, ...payload },
-      {
-        onSuccess: (updated) => onSave(updated),
-        onError: (err) => setError(err.message || t("saveError")),
-      }
-    );
+  const handleStatus = (next: StudiengangStatus) => {
+    // Nicht bestanden ist ein weiterer Fehlversuch, alles andere lässt die Zahl stehen
+    const neu = next === "FAILED" && sm.status !== "FAILED" ? sm.fehlversuche + 1 : sm.fehlversuche;
+    setze({
+      status: next,
+      note: note !== null && notenFuerStatus(regelwerk, next).includes(note) ? note : null,
+      fehlversuche: Math.min(neu, next === "FAILED" ? sm.max_versuche : sm.max_versuche - 1),
+      // Abgemeldet: Der Termin gilt nicht mehr und der Planer sucht einen neuen Platz
+      ...(next === "PLANNED" && sm.status === "REGISTERED" && {
+        semester: null, pruefungs_datum: null, pruefung_von: null, pruefung_bis: null, pruefung_ort: null,
+      }),
+    });
   };
 
+  const handleSave = () => {
+    const aenderung: ModulAenderung = unterschied(vorher, werte);
+    if (Object.keys(aenderung).length === 0) return onClose();
+    updateModule.mutate({ id: sm.id, ...aenderung }, { onSuccess: onClose });
+  };
+
+  const handleRemove = () => {
+    if (!confirmRemove) return setConfirmRemove(true);
+    removeModule.mutate(sm.id, { onSuccess: onClose });
+  };
+
+  const textfeld = (feld: "pruefung_ort" | "pruefer", label: string) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={`modal-${feld}`}>{label}</Label>
+      <Input id={`modal-${feld}`} maxLength={200} value={werte[feld] ?? ""} onChange={(e) => setze({ [feld]: e.target.value || null })} />
+    </div>
+  );
+  const zeitfeld = (feld: "pruefung_von" | "pruefung_bis", label: string) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={`modal-${feld}`}>{label}</Label>
+      <Input id={`modal-${feld}`} type="time" value={werte[feld] ?? ""} onChange={(e) => setze({ [feld]: e.target.value || null })} />
+    </div>
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/50"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Panel */}
-      <div className="relative z-50 w-full max-w-md mx-4 rounded-lg border bg-background shadow-lg">
-        <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="text-base font-semibold">{t("title")}</h2>
-          <button
-            onClick={onClose}
-            className="text-muted-foreground hover:text-foreground"
-            aria-label={t("close")}
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="px-6 py-4 space-y-4">
-          {/* Prerequisites warning */}
-          {sm.prerequisites_met === false && (
-            <div className="flex items-start gap-2 rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-3 py-2">
-              <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-              <p className="text-xs text-amber-600 dark:text-amber-400">
-                {t("prerequisitesHint")}
-              </p>
-            </div>
+    <Dialog
+      title={modulName(sm)}
+      onClose={onClose}
+      footer={
+        <>
+          {entfernbar && (
+            <Button variant="ghost" className="mr-auto text-destructive" onClick={handleRemove} disabled={busy}>
+              {confirmRemove ? t("removeConfirm") : t("remove")}
+            </Button>
           )}
+          <Button variant="outline" onClick={onClose} disabled={busy}>{t("close")}</Button>
+          {!sm.ist_abgeleitet && (
+            <Button onClick={handleSave} disabled={busy}>{updateModule.isPending ? t("saving") : t("save")}</Button>
+          )}
+        </>
+      }
+    >
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+        {sm.module?.kuerzel && <span className="font-medium">{sm.module.kuerzel}</span>}
+        <span>{sm.module?.ects ?? sm.custom_ects ?? 0} ECTS</span>
+        {sm.module?.pruefungsart && <PruefungsartChip kuerzel={sm.module.pruefungsart} regelwerk={regelwerk} />}
+        {sm.module?.sws && <span>{t("sws", { n: sm.module.sws })}</span>}
+      </div>
 
-          {/* Module name + metadata */}
-          <div className="space-y-1.5">
-            <p className="text-sm font-medium">{displayName}</p>
-            {sm.module && (sm.module.pruefungsart || sm.module.sws) && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {sm.module.pruefungsart && (
-                  <span
-                    className={cn(
-                      "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-                      PRUEFUNGSART_COLOR[sm.module.pruefungsart] ??
-                        "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {tPa(sm.module.pruefungsart as "PX" | "EA" | "R" | "BAA+Ko")}
-                  </span>
-                )}
-                {sm.module.sws && (
-                  <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-muted text-muted-foreground">
-                    {tPa("sws", { n: sm.module.sws })}
-                  </span>
-                )}
+      {sm.prerequisites_met === false && status !== "PASSED" && <Hinweis art="warnung">{t("prerequisitesHint")}</Hinweis>}
+      {sm.hinweise.filter((h) => h !== "VORAUSSETZUNG").map((h) => <Hinweis key={h} art="warnung">{tHint(h)}</Hinweis>)}
+      {sm.wiederholen_bis && <Hinweis>{t("retakeUntil", { sem: semesterLabel(sm.wiederholen_bis, locale) })}</Hinweis>}
+      {sm.verbesserung_moeglich && <Hinweis>{t("improvementPossible")}</Hinweis>}
+
+      {sm.ist_abgeleitet ? (
+        <Hinweis>{t("derived")}</Hinweis>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="modal-status">{t("status")}</Label>
+              <Select id="modal-status" value={status} onChange={(e) => handleStatus(e.target.value as StudiengangStatus)}>
+                {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{tStatus(s)}</option>)}
+              </Select>
+            </div>
+
+            {benotet && noten.length > 0 && (
+              <div className="space-y-1.5">
+                <Label htmlFor="modal-note">{t("note")}</Label>
+                <Select id="modal-note" value={note ?? ""} onChange={(e) => setze({ note: e.target.value ? Number(e.target.value) : null })}>
+                  <option value="">{t("noteSelect")}</option>
+                  {noten.map((n) => <option key={n} value={n}>{formatNote(n, locale)}</option>)}
+                </Select>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="modal-semester">{t("semester")}</Label>
+              <Select id="modal-semester" value={werte.semester ?? ""} onChange={(e) => setze({ semester: e.target.value || null })}>
+                <option value="">
+                  {sm.geplant_fuer && sm.semester === null
+                    ? t("semesterAutoNow", { sem: semesterLabel(sm.geplant_fuer, locale) })
+                    : t("semesterAuto")}
+                </option>
+                {semester.map((code, i) => (
+                  <option key={code} value={code}>{t("semesterOption", { sem: semesterLabel(code, locale), n: i + 1 })}</option>
+                ))}
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="modal-attempts">{t("failedAttempts", { max: sm.max_versuche })}</Label>
+              <Select id="modal-attempts" value={fehlversuche} onChange={(e) => setze({ fehlversuche: Number(e.target.value) })}>
+                {versuchOptionen.map((n) => <option key={n} value={n}>{n}</option>)}
+              </Select>
+            </div>
+
+            {fehlversuche > 0 && status !== "PASSED" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="modal-failed-in">{t("failedIn")}</Label>
+                <Select id="modal-failed-in" value={werte.fehlversuch_semester ?? ""} onChange={(e) => setze({ fehlversuch_semester: e.target.value || null })}>
+                  <option value="">{t("failedInAuto")}</option>
+                  {semester.slice(0, program.fachsemester).map((code) => <option key={code} value={code}>{semesterLabel(code, locale)}</option>)}
+                </Select>
               </div>
             )}
           </div>
 
-          {/* Status */}
-          <div className="space-y-1.5">
-            <Label htmlFor="modal-status">{t("status")}</Label>
-            <select
-              id="modal-status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value as StudiengangStatus)}
-              className={cn(
-                "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2",
-                "text-sm ring-offset-background",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                "disabled:cursor-not-allowed disabled:opacity-50",
-              )}
-            >
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {tStatus(s)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {!benotet && <p className="text-sm text-muted-foreground">{t("noteUngraded")}</p>}
+          {failed && fehlversuche >= sm.max_versuche && <Hinweis art="fehler">{t("finallyFailed")}</Hinweis>}
 
-          {/* Note */}
-          {isBenotet ? (
+          {mitTermin && (
+            <fieldset className="grid grid-cols-2 gap-4 rounded-lg border p-4">
+              <legend className="px-1 text-sm font-medium">{t("exam")}</legend>
+              <div className="col-span-2 space-y-1.5">
+                <Label htmlFor="modal-date">{t("examDate")}</Label>
+                <Input id="modal-date" type="date" value={werte.pruefungs_datum ?? ""} onChange={(e) => setze({ pruefungs_datum: e.target.value || null })} />
+              </div>
+              {zeitfeld("pruefung_von", t("examFrom"))}
+              {zeitfeld("pruefung_bis", t("examTo"))}
+              {textfeld("pruefung_ort", t("examRoom"))}
+              {textfeld("pruefer", t("examiner"))}
+            </fieldset>
+          )}
+
+          {kategorien.length > 0 && (
             <div className="space-y-1.5">
-              <Label htmlFor="modal-note">{t("note")}</Label>
-              <select
-                id="modal-note"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                className={selectClass}
-              >
-                <option value="">{t("noteSelect")}</option>
-                {NOTE_OPTIONS.map((n) => (
-                  <option key={n} value={n.toFixed(1)}>
-                    {n.toFixed(1).replace(".", ",")}
-                  </option>
-                ))}
-              </select>
+              <Label htmlFor="modal-category">{t("category")}</Label>
+              <Select id="modal-category" value={werte.kategorie ?? ""} onChange={(e) => setze({ kategorie: e.target.value || null })}>
+                <option value="">{t("categoryNone")}</option>
+                {kategorien.map((k) => <option key={k.key} value={k.key}>{localText(k.name, locale)}</option>)}
+              </Select>
             </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">{t("noteUngraded")}</p>
           )}
 
-
-
-          {/* Error */}
-          {error && (
-            <p className="text-sm text-destructive" role="alert">
-              {error}
-            </p>
+          {waehlbar && (
+            <div className="space-y-1.5">
+              <Label htmlFor="modal-counts">{t("counts")}</Label>
+              <Select
+                id="modal-counts"
+                value={String(werte.zaehlt)}
+                onChange={(e) => setze({ zaehlt: e.target.value === "null" ? null : e.target.value === "true" })}
+              >
+                <option value="null">{t("countsAuto")}</option>
+                <option value="true">{t("countsYes")}</option>
+                <option value="false">{t("countsNo")}</option>
+              </Select>
+            </div>
           )}
-        </div>
+        </>
+      )}
 
-        <div className="flex justify-end gap-2 border-t px-6 py-4">
-          <Button variant="outline" onClick={onClose} disabled={updateModule.isPending}>
-            {t("close")}
-          </Button>
-          <Button onClick={handleSave} disabled={updateModule.isPending}>
-            {updateModule.isPending ? t("saving") : t("save")}
-          </Button>
-        </div>
-      </div>
-    </div>
+      {fehler && <Hinweis art="fehler">{fehler.message || t("saveError")}</Hinweis>}
+    </Dialog>
   );
 }

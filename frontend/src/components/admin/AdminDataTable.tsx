@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -37,12 +37,14 @@ interface Props<T> {
   getRowKey: (row: T) => string;
 }
 
-function useDebounce<T extends (...args: Parameters<T>) => void>(fn: T, delay: number): T {
-  let timer: ReturnType<typeof setTimeout>;
-  return useCallback((...args: Parameters<T>) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), delay);
-  }, [fn, delay]) as T; // eslint-disable-line react-hooks/exhaustive-deps
+/** Führt nur den letzten Aufruf aus, wenn schnell getippt wird. */
+function useDebounce(fn: (q: string) => void, delay: number) {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (q: string) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => fn(q), delay);
+  };
 }
 
 export function AdminDataTable<T>({

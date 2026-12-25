@@ -6,7 +6,7 @@ export function Logo({
   ...props
 }: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 380 145" fill="none" xmlns="http://www.w3.org/2000/svg" className={cn("fill-current", className)} {...props}>
+    <svg viewBox="0 0 380 122" fill="none" xmlns="http://www.w3.org/2000/svg" className={cn("fill-current", className)} {...props}>
 <path d="M36.75 109.938C41.3892 109.938 45.15 106.292 45.15 101.795C45.15 97.2973 41.3892 93.6513 36.75 93.6513C32.1108 93.6513 28.35 97.2973 28.35 101.795C28.35 106.292 32.1108 109.938 36.75 109.938Z" fill="url(#paint0_linear_1_59)"/>
 <path d="M68.25 109.938C72.8892 109.938 76.65 106.292 76.65 101.795C76.65 97.2973 72.8892 93.6513 68.25 93.6513C63.6108 93.6513 59.85 97.2973 59.85 101.795C59.85 106.292 63.6108 109.938 68.25 109.938Z" fill="url(#paint1_linear_1_59)"/>
 <path d="M99.75 109.938C104.389 109.938 108.15 106.292 108.15 101.795C108.15 97.2973 104.389 93.6513 99.75 93.6513C95.1108 93.6513 91.35 97.2973 91.35 101.795C91.35 106.292 95.1108 109.938 99.75 109.938Z" fill="url(#paint2_linear_1_59)"/>
@@ -123,4 +123,9 @@ export function Logo({
 </svg>
 
   );
+}
+
+/** Nur das Zeichen ohne Schriftzug, für kleine Größen. */
+export function LogoZeichen(props: React.SVGProps<SVGSVGElement>) {
+  return <Logo viewBox="17 0 102 114" aria-hidden="true" {...props} />;
 }

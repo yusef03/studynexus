@@ -1,110 +1,133 @@
 {
   "home": {
-    "title": "StudyNexus",
-    "description": "Deine gamifizierte Lernplattform – studiere smarter, nicht härter.",
+    "headline": "Dein Studium an einem Ort",
+    "description": "Noten, Studienverlauf, Stundenplan, Prüfungen und Semesterbeiträge, berechnet nach den Regeln deiner Prüfungsordnung.",
     "cta": {
-      "register": "Jetzt registrieren",
+      "register": "Konto erstellen",
       "login": "Anmelden"
+    },
+    "features": {
+      "plan": {
+        "title": "Studienverlauf, der mitdenkt",
+        "text": "Eine Prüfung geschoben oder nicht bestanden? Der Plan rechnet neu und zeigt, wann du fertig wirst."
+      },
+      "grades": {
+        "title": "Notenschnitt nach Prüfungsordnung",
+        "text": "Gewichtung, Wahlpflicht und Versuche werden so gezählt, wie es in deiner Ordnung steht."
+      },
+      "calendar": {
+        "title": "Ein Kalender für alles",
+        "text": "Vorlesungen, Prüfungen, Anmeldefristen und Abgaben in einer Woche, auch für dein Handy."
+      },
+      "privacy": {
+        "title": "Einmal einrichten",
+        "text": "PDFs aus dem Hochschulportal hochladen, fertig. Gelesen wird nur, gespeichert werden die PDFs nicht."
+      }
     }
   },
   "auth": {
     "fields": {
-      "email": "E-Mail-Adresse",
+      "email": "Hochschul-E-Mail",
+      "emailExample": "vorname.nachname",
       "password": "Passwort",
-      "confirmPassword": "Passwort bestätigen",
-      "fullName": "Vollständiger Name",
+      "newPassword": "Neues Passwort",
+      "passwordHint": "Mindestens {min} Zeichen",
+      "confirmPassword": "Passwort wiederholen",
+      "fullName": "Name",
+      "code": "Code aus der E-Mail",
       "showPassword": "Passwort anzeigen",
-      "hidePassword": "Passwort verbergen",
-      "university": "Hochschule",
-      "selectUniversity": "-- Hochschule auswählen --"
+      "hidePassword": "Passwort verbergen"
     },
     "login": {
-      "title": "Willkommen zurück",
-      "subtitle": "Melde dich mit deiner E-Mail-Adresse an",
+      "title": "Anmelden",
+      "subtitle": "Mit deiner Hochschul-E-Mail",
       "submit": "Anmelden",
       "loading": "Wird angemeldet…",
+      "forgot": "Passwort vergessen?",
       "noAccount": "Noch kein Konto?",
-      "registerLink": "Registrieren"
+      "registerLink": "Konto erstellen"
     },
     "register": {
       "title": "Konto erstellen",
-      "subtitle": "Starte deine Lernreise mit StudyNexus",
-      "submit": "Registrieren",
-      "loading": "Wird registriert…",
-      "hasAccount": "Bereits ein Konto?",
-      "loginLink": "Anmelden",
-      "success": "Registrierung erfolgreich! Bitte melde dich an."
+      "subtitle": "Für Studierende mit Hochschul-E-Mail",
+      "submit": "Konto erstellen",
+      "loading": "Wird erstellt…",
+      "domainHint": "Nur mit {domains}",
+      "hasAccount": "Schon ein Konto?",
+      "loginLink": "Anmelden"
+    },
+    "verify": {
+      "sent": "Wir haben einen sechsstelligen Code an <b>{email}</b> geschickt.",
+      "needed": "Die Adresse <b>{email}</b> ist noch nicht bestätigt.",
+      "submit": "Bestätigen",
+      "loading": "Wird geprüft…",
+      "send": "Code schicken",
+      "resend": "Code noch einmal schicken",
+      "resent": "Neuer Code ist unterwegs.",
+      "failed": "Der Code stimmt nicht oder ist abgelaufen."
+    },
+    "reset": {
+      "title": "Passwort vergessen",
+      "subtitle": "Du bekommst einen Code per E-Mail",
+      "request": "Code anfordern",
+      "submit": "Passwort speichern",
+      "sent": "Falls es ein Konto für {email} gibt, ist ein Code unterwegs.",
+      "done": "Dein neues Passwort ist gespeichert.",
+      "toLogin": "Zur Anmeldung"
     },
     "errors": {
-      "loginFailed": "Anmeldung fehlgeschlagen. Bitte überprüfe deine Daten.",
-      "registerFailed": "Registrierung fehlgeschlagen. Bitte versuche es erneut.",
+      "loginFailed": "Anmeldung nicht möglich. Bitte prüf deine Angaben.",
+      "registerFailed": "Das Konto konnte nicht erstellt werden.",
+      "resetFailed": "Das hat nicht geklappt. Bitte prüf den Code.",
       "passwordMismatch": "Die Passwörter stimmen nicht überein.",
-      "networkError": "Netzwerkfehler. Bitte versuche es erneut."
+      "domain": "Bitte nimm deine Hochschul-Adresse ({domains})."
     },
     "logout": "Abmelden"
   },
   "dashboard": {
     "nav": {
-      "overview": "Mission Hub",
-      "modules": "Studienplan",
-      "kanban": "Kanban",
-      "schedule": "Stundenplan",
+      "label": "Hauptmenü",
+      "open": "Menü öffnen",
+      "close": "Menü schließen",
+      "overview": "Übersicht",
       "studyPlan": "Studienverlauf",
-      "poUebersicht": "Studienordnung",
-      "profile": "ID Card",
-      "settings": "Einstellungen"
+      "modules": "Module und Noten",
+      "schedule": "Kalender",
+      "kanban": "Aufgaben",
+      "fees": "Semesterbeiträge",
+      "poUebersicht": "Prüfungsordnung",
+      "settings": "Einstellungen",
+      "admin": "Verwaltung"
     },
     "overview": {
-      "welcome": "Willkommen, {name} 👋",
-      "welcomeFallback": "Willkommen 👋",
-      "subtitle": "Hier ist dein Radar für die kommenden Tage im Mission Hub."
+      "welcome": "Hallo {name}",
+      "welcomeFallback": "Übersicht",
+      "subtitle": "Das steht bei dir an."
     },
     "widgets": {
-      "dailyFocus": {
-        "title": "Daily Focus",
-        "subtitle": "Dein Tagesziel",
-        "todayMission": "Heutige Mission",
-        "focusTime": "Fokus-Zeitraum",
-        "completeAll": "Alle abschließen",
-        "loading": "Lade Radar...",
-        "tomorrow": "Morgen",
-        "today": "Heute",
-        "noEvents": "Keine anstehenden Termine mehr."
+      "exams": {
+        "title": "Nächste Prüfungen",
+        "count": "{n} angemeldet",
+        "none": "Keine Prüfung mit Termin angemeldet.",
+        "days": "{n, plural, one {Tag} other {Tage}}",
+        "attempt": "{n}. Versuch",
+        "missingResult": "Ergebnis noch offen:"
       },
-      "examCountdown": {
-        "title": "Klausuren-Countdown",
-        "subtitle": "Deine nächsten Prüfungen im Blick",
-        "days": "Tage",
-        "today": "Heute!",
-        "loading": "Lade Countdowns...",
-        "noExams": "Keine anstehenden Klausuren!"
+      "upcoming": {
+        "title": "Die nächsten 7 Tage",
+        "all": "Zum Kalender",
+        "none": "Nichts eingetragen.",
+        "loading": "Termine werden geladen…"
       },
-      "smartTimeline": {
-        "title": "Smart Timeline",
-        "subtitle": "Dein akademischer Fortschritt",
-        "today": "Heute",
-        "upcoming": "Anstehend",
-        "past": "Vergangen",
-        "loading": "Lade Timeline...",
-        "openTasks": "{count} offene Tasks",
-        "emptyState": {
-          "title": "Dein Kanban Board ist leer.",
-          "subtitle": "Keine anstehenden Aufgaben."
-        },
-        "labels": {
-          "exam": "KLAUSURVORBEREITUNG",
-          "submission": "📄 ABGABE",
-          "highPrio": "HOHE PRIO"
-        }
-      },
-      "quickAdd": {
-        "newModule": "Neues Modul",
-        "studySession": "Lern-Session",
-        "examDate": "Klausurtermin"
+      "tasks": {
+        "title": "Offene Aufgaben",
+        "add": "Neu",
+        "none": "Alles erledigt.",
+        "overdue": "überfällig",
+        "today": "heute",
+        "more": "und {n} weitere"
       }
     },
-    "title": "Mein Studienplan",
-    "subtitle": "Verwalte deine Module und Noten",
     "stats": {
       "gpa": "Notendurchschnitt",
       "noGpa": "—",
@@ -115,119 +138,114 @@
       "open": "Offen",
       "failed": "Nicht bestanden",
       "loading": "Statistiken werden geladen…",
-      "loadError": "Fehler beim Laden der Statistiken"
+      "loadError": "Fehler beim Laden der Statistiken",
+      "distinction": "mit Auszeichnung",
+      "exact": "genau {value}",
+      "extraEcts": "+ {n} ECTS zusätzlich",
+      "graduation": "Voraussichtlich fertig",
+      "graduationSemester": "nach {n} Semestern"
     },
     "modules": {
-      "semesterN": "Semester {n}",
-      "noSemester": "Ohne Semesterempfehlung",
+      "semesterN": "{n}. Semester",
+      "noSemester": "Noch ohne Platz",
       "noModules": "Keine Module vorhanden",
       "unknown": "Unbekannt",
       "loading": "Module werden geladen…",
       "loadError": "Fehler beim Laden der Module",
       "ungraded": "Unbenotet",
-      "addButton": "+ Modul hinzufügen",
+      "addButton": "Modul hinzufügen",
       "status": {
         "PLANNED": "Geplant",
         "REGISTERED": "Angemeldet",
         "PASSED": "Bestanden",
         "FAILED": "Nicht bestanden"
       },
-      "pruefungsart": {
-        "label": "Prüfungsart",
-        "PX": "Klausur / mdl. Prüfung",
-        "EA": "Experimentelle Arbeit",
-        "R": "Referat",
-        "BAA+Ko": "Bachelorarbeit + Kolloquium",
-        "sws": "{n} SWS"
-      }
+      "subjectsProgress": "{done} von {total} Fächern bestanden",
+      "notCounted": "zählt nicht für den Abschluss",
+      "finallyFailed": "endgültig nicht bestanden",
+      "failedAttempts": "{n} von {max} Versuchen verbraucht",
+      "title": "Module und Noten",
+      "description": "Klick auf ein Modul, um Note, Anmeldung oder Termin zu ändern.",
+      "now": "läuft gerade",
+      "examOn": "Prüfung {date}"
     },
     "kanban": {
-      "title": "Kanban",
-      "description": "Organisiere deine Aufgaben und Deadlines im Kanban-Board.",
-      "board": {
-        "loading": "Lade Board...",
-        "error": "Fehler beim Laden des Boards.",
-        "newTask": "Neuer Task",
-        "columns": {
-          "todo": "To Do",
-          "in_progress": "In Progress",
-          "exam_ready": "Exam Ready",
-          "done": "Done"
-        }
+      "title": "Aufgaben",
+      "description": "Abgaben, Übungen und alles andere, was zu tun ist.",
+      "loading": "Aufgaben werden geladen…",
+      "loadError": "Die Aufgaben konnten nicht geladen werden.",
+      "newTask": "Neue Aufgabe",
+      "submission": "Abgabe",
+      "move": "{title} verschieben",
+      "columns": {
+        "TODO": "Offen",
+        "IN_PROGRESS": "In Arbeit",
+        "EXAM_READY": "Prüfungsreif",
+        "DONE": "Erledigt"
+      },
+      "priorities": {
+        "LOW": "Niedrig",
+        "MEDIUM": "Mittel",
+        "HIGH": "Hoch"
       },
       "modal": {
         "editTitle": "Aufgabe bearbeiten",
-        "newTitle": "Neuer Task",
+        "newTitle": "Neue Aufgabe",
         "titleLabel": "Titel",
-        "titlePlaceholder": "z. B. Mathe Übung 3...",
-        "descLabel": "Beschreibung / Notizen",
-        "descPlaceholder": "Füge Notizen oder Details hinzu...",
-        "statusLabel": "Spalte (Status)",
+        "descLabel": "Notizen",
+        "statusLabel": "Stand",
         "priorityLabel": "Priorität",
-        "dueDateLabel": "Fälligkeitsdatum",
-        "isSubmissionLabel": "Ist eine Abgabe / Hausarbeit 📄",
-        "moduleLabel": "Studienmodul verknüpfen",
-        "noModule": "-- Kein Modul --",
+        "dueDateLabel": "Fällig am",
+        "isSubmissionLabel": "Ist eine Abgabe",
+        "moduleLabel": "Modul",
         "deleteBtn": "Löschen",
         "cancelBtn": "Abbrechen",
         "saveBtn": "Speichern",
-        "savingBtn": "Speichert...",
-        "statusOptions": {
-          "todo": "To Do",
-          "inProgress": "In Bearbeitung",
-          "examReady": "Klausurbereit",
-          "done": "Erledigt"
-        },
-        "priorityOptions": {
-          "low": "Niedrig",
-          "medium": "Mittel",
-          "high": "Hoch"
-        }
+        "savingBtn": "Wird gespeichert…",
+        "saveError": "Die Aufgabe konnte nicht gespeichert werden."
       }
     },
     "schedule": {
-      "title": "Stundenplan",
-      "description": "Dein interaktiver Stundenplan und Kalender.",
-      "board": {
-        "loading": "Lade Stundenplan...",
-        "days": [
-          "Montag",
-          "Dienstag",
-          "Mittwoch",
-          "Donnerstag",
-          "Freitag"
-        ],
-        "showGhosts": "Geister-Blöcke (ausgeblendet) anzeigen",
-        "collisionWarning": "Überschneidet sich zeitlich mit",
-        "deadline": "Deadline",
-        "noEvents": "Keine Termine im Stundenplan."
+      "title": "Kalender",
+      "description": "Vorlesungen, Prüfungen, Fristen und Abgaben.",
+      "loading": "Kalender wird geladen…",
+      "loadError": "Der Kalender konnte nicht geladen werden.",
+      "previousWeek": "Vorige Woche",
+      "nextWeek": "Nächste Woche",
+      "today": "Heute",
+      "lectureWeek": "{n}. Vorlesungswoche",
+      "noLectures": "vorlesungsfrei",
+      "provisional": "Termine vorläufig",
+      "export": "Export",
+      "exportHint": "Als Kalenderdatei für Handy oder Outlook",
+      "newEvent": "Termin",
+      "empty": "Diese Woche ist nichts eingetragen.",
+      "showHidden": "Ausgeblendete Termine zeigen",
+      "allDay": "Ganztägig",
+      "until": "bis {date}",
+      "prefix": {
+        "PRUEFUNG": "Prüfung: {title}",
+        "AUFGABE": "Fällig: {title}"
       },
       "modal": {
-        "editTitle": "Block bearbeiten",
-        "newTitle": "Neuen Block erstellen",
-        "collisionAlert": "Zeit-Konflikt!",
-        "collisionQuestion": "Möchtest du trotzdem speichern?",
+        "editTitle": "Termin bearbeiten",
+        "newTitle": "Neuer Termin",
         "titleLabel": "Titel",
-        "titlePlaceholder": "z. B. Vorlesung Computergrafik",
-        "typeLabel": "Typ",
+        "typeLabel": "Art",
         "types": {
           "LECTURE": "Vorlesung",
           "EXERCISE": "Übung",
           "TUTORIAL": "Tutorium",
           "SEMINAR": "Seminar",
           "PRACTICUM": "Praktikum",
-          "CUSTOM_STUDY": "Lern-Session",
-          "FOCUS": "🎧 Fokuszeit / Deep Work",
-          "EXAM": "Klausur / Prüfung",
-          "WORK": "Nebenjob / Arbeit",
-          "LIFE": "Privates (Life)"
+          "CUSTOM_STUDY": "Lernen",
+          "FOCUS": "Fokuszeit",
+          "EXAM": "Prüfung",
+          "WORK": "Arbeit",
+          "LIFE": "Privat"
         },
-        "moduleLabel": "Modul (Optional)",
-        "noModule": "-- Kein Modul --",
-        "semesterGroup": "Semester {n}",
-        "freeGroup": "Semester Frei/Wahl",
-        "recurringLabel": "Wöchentlich wiederholen",
-        "ghostingLabel": "Ghosting (Versteckt)",
+        "moduleLabel": "Modul",
+        "recurringLabel": "Wiederholt sich",
         "dayLabel": "Wochentag",
         "days": [
           "Montag",
@@ -238,187 +256,175 @@
           "Samstag",
           "Sonntag"
         ],
-        "dateLabel": "Spezifisches Datum",
+        "intervalLabel": "Rhythmus",
+        "interval": "{n, plural, one {Jede Woche} other {Alle {n} Wochen}}",
+        "semesterLabel": "Semester",
+        "semesterHint": "Gilt in der Vorlesungszeit, Feiertage und Pausen fallen von selbst aus.",
+        "validFrom": "Erster Termin ab",
+        "validUntil": "Letzter Termin bis",
+        "dateLabel": "Datum",
         "fromLabel": "Von",
         "toLabel": "Bis",
-        "locationLabel": "Ort / Raum",
-        "locationPlaceholder": "z. B. Geb. 1, R. 238",
+        "locationLabel": "Raum",
         "lecturerLabel": "Dozent/in",
-        "lecturerPlaceholder": "z. B. Prof. Müller",
+        "hiddenLabel": "Im Kalender ausblenden",
+        "collision": "Überschneidet sich mit „{title}“.",
         "deleteBtn": "Löschen",
         "cancelBtn": "Abbrechen",
         "saveBtn": "Speichern",
-        "savingBtn": "Speichert...",
-        "forceSaveBtn": "Trotzdem Speichern"
+        "savingBtn": "Wird gespeichert…",
+        "forceSaveBtn": "Trotzdem speichern",
+        "saveError": "Der Termin konnte nicht gespeichert werden."
       }
     },
     "studyPlan": {
-      "title": "Studienplan",
-      "description": "Visualisiere und plane dein Studium. Ziehe deine Module in die entsprechenden Semester.",
-      "board": {
-        "unplanned": "Ungeplant",
-        "semester": "Semester {n}",
-        "dropHere": "Hier ablegen",
-        "custom": "Eigenes",
-        "addSemester": "+ Neues Semester"
-      }
+      "title": "Studienverlauf",
+      "description": "Offene Module verteilt der Planer nach Prüfungsordnung. Zieh sie in ein anderes Semester, der Rest passt sich an.",
+      "loading": "Studienverlauf wird berechnet…",
+      "loadError": "Der Studienverlauf konnte nicht geladen werden.",
+      "moveError": "Das Modul konnte nicht verschoben werden.",
+      "semester": "{n}. Semester",
+      "now": "läuft gerade",
+      "dropHere": "Modul hierher ziehen",
+      "addSemester": "Semester",
+      "openChoice": "Wahlpflichtmodul, noch offen",
+      "attempt": "{n}. Versuch",
+      "retakeBy": "Wiederholen bis {sem}",
+      "move": "{name} verschieben",
+      "unplanned": "Kein passendes Semester gefunden für: {list}. Dafür fehlt noch eine Voraussetzung.",
+      "hints": {
+        "VORAUSSETZUNG": "Zulassung fehlt bis dahin noch",
+        "ANGEBOT": "Läuft normalerweise im anderen Semester",
+        "FRIST": "Zu spät für die Wiederholung"
+      },
+      "graduation": "Voraussichtlicher Abschluss",
+      "graduationIn": "{sem}, {n}. Semester",
+      "graduationUnknown": "Noch nicht berechenbar",
+      "regular": "in der Regelstudienzeit von {n} Semestern",
+      "longer": "{more, plural, one {1 Semester} other {{more} Semester}} mehr als die Regelstudienzeit ({n})",
+      "pace": "Tempo",
+      "paceDefault": "Normal ({n} ECTS pro Semester)",
+      "paceOption": "{n} ECTS pro Semester",
+      "reset": "Neu planen",
+      "resetHint": "Alle selbst verschobenen Module wieder automatisch verteilen"
     },
     "milestone": {
       "title": "Studienfortschritt",
-      "subtitle": "Zulassungen nach BIN PO §6",
-      "vorpruefung": "Vorprüfung (1. Abschnitt)",
+      "subtitle": "Zulassungen nach deiner Prüfungsordnung",
       "passed": "Bestanden",
       "open": "Noch offen",
-      "sem4": "Semester 4 zugänglich",
-      "sem5": "Semester 5 zugänglich",
-      "sem6": "Semester 6 zugänglich",
       "unlocked": "Freigegeben",
       "locked": "Gesperrt",
-      "ba": "Bachelorarbeit",
-      "baEcts": "{current} / {required} ECTS",
-      "baEligible": "✓ Zulassung zur BA möglich",
-      "baLocked": "Vorprüfung + {required} ECTS erforderlich"
+      "ectsProgress": "{current} / {required} ECTS"
     },
     "poUebersicht": {
-      "title": "Studienordnung",
-      "subtitle": "Wichtigste PO-Regeln für deinen Studiengang auf einen Blick",
-      "programBadge": "Studiengang: {name}",
-      "binOnly": "Für deinen Studiengang liegen noch keine PO-Regeln vor. In Sprint 7 (Multi-Programm) wird dies für alle Studiengänge ergänzt.",
+      "title": "Prüfungsordnung",
+      "subtitle": "Die wichtigsten Regeln deines Studiengangs",
       "loading": "Wird geladen…",
-      "liveStatus": "Live-Status",
-      "unlocked": "Jederzeit",
-      "locked": "Gesperrt",
+      "noRules": "Für diese Prüfungsordnung sind noch keine Regeln hinterlegt. StudyNexus rechnet mit Standardwerten, deine Gesamtnote kann deshalb abweichen.",
       "met": "Erfüllt",
       "open": "Noch offen",
-      "sections": {
-        "zulassung": {
-          "title": "Zulassungsregeln §6 PO BIN",
-          "subtitle": "Zugangsvoraussetzungen für Module und Semester",
-          "colExam": "Modul / Prüfung",
-          "colReq": "Voraussetzung",
-          "sem4": "Prüfungen Semester 4",
-          "sem4Req": "Alle Prüfungen Sem 1 bestanden",
-          "sem5": "Prüfungen Semester 5",
-          "sem5Req": "Alle Prüfungen Sem 1+2 bestanden",
-          "bin206": "BIN-206 (Praxisprojekt 1)",
-          "bin206Req": "Vorprüfung (Sem 1–3) bestanden",
-          "sem6": "Prüfungen Semester 6",
-          "sem6Req": "Vorprüfung (Sem 1–3) bestanden",
-          "bin209": "BIN-209 (Ergänzende Fächer)",
-          "bin209Req": "Keine Voraussetzung",
-          "bin210": "BIN-210 (Bachelorarbeit)",
-          "bin210Req": "Vorprüfung + mind. 134 ECTS"
-        },
-        "noten": {
-          "title": "Notenscala §10 ATPO-FIV",
-          "subtitle": "11 offizielle Notenstufen der Hochschule Hannover",
-          "colNote": "Note",
-          "colMeaning": "Bedeutung",
-          "bestehensgrenze": "Bestehensgrenze: Note ≤ 4,0 gilt als bestanden — Note 5,0 = nicht ausreichend",
-          "sehrGut": "Sehr gut",
-          "gut": "Gut",
-          "befriedigend": "Befriedigend",
-          "ausreichend": "Ausreichend",
-          "nichtAusreichend": "Nicht ausreichend"
-        },
-        "pruefungsarten": {
-          "title": "Prüfungsarten",
-          "subtitle": "Prüfungsformen im Studiengang BIN (ATPO-FIV §7 + PO BIN)",
-          "colKuerzel": "Kürzel",
-          "colName": "Bezeichnung",
-          "colModules": "Module",
-          "pxName": "Klausur / mündliche Prüfung",
-          "pxModules": "Standard-PFLICHT (Sem 1–5), alle WP",
-          "eaName": "Experimentelle Arbeit",
-          "eaModules": "BIN-114, BIN-206, BIN-208",
-          "rName": "Referat / Präsentation",
-          "rModules": "BIN-204 (Seminar)",
-          "baakoName": "Bachelorarbeit + Kolloquium",
-          "baakoModules": "BIN-210"
-        },
-        "wiederholung": {
-          "title": "Wiederholungsregeln §11 ATPO-FIV",
-          "subtitle": "Regelungen zu Prüfungswiederholungen",
-          "rule1": "Max. 2 Wiederholungen pro Prüfung (3 Versuche gesamt)",
-          "rule2": "Wiederholungsfrist: 13 Monate ab Bekanntgabe des Ergebnisses",
-          "rule3": "Max. 3 mündliche Ergänzungsprüfungen im gesamten Studium",
-          "rule4": "Notenverbesserung: bestandene Prüfungen können einmalig (bis 7. Fachsemester) wiederholt werden"
-        },
-        "sondermodule": {
-          "title": "Sondermodule & Limits",
-          "bin209Title": "BIN-209 Ergänzende Fächer",
-          "bin209Rule1": "6 ECTS gesamt (3 Sub-Module à 2 ECTS)",
-          "bin209Rule2": "GPA-Gewichtung: 1,5 (höher als PFLICHT-Normalmodule mit 1,0)",
-          "bin209Rule3": "Mind. 1 der 3 Fächer muss ein BWL-Fach sein (Anlage B2 PO BIN)",
-          "bin209Rule4": "Keine Zulassungsvoraussetzungen — jederzeit buchbar",
-          "wpTitle": "Wahlpflichtmodule (WP)",
-          "wpRule1": "Max. 2 Wahlpflichtmodule (je 6 ECTS = 12 ECTS gesamt)",
-          "wpRule2": "Zugänglich nach Bestehen von Sem 1+2 (§6 PO BIN)"
-        },
-        "ba": {
-          "title": "Bachelorarbeit BIN-210",
-          "subtitle": "Zulassungsbedingungen für die Bachelorarbeit",
-          "req1": "Vorprüfung bestanden (alle Prüfungen der Semester 1–3)",
-          "req2": "Mind. 134 ECTS im Studium bestanden",
-          "meta": "15 ECTS · Gewichtung 3,0 · Prüfungsart: BAA + Kolloquium"
-        }
-      }
+      "milestones": "Zulassungen",
+      "grades": "Notenskala",
+      "passLimit": "Bestanden ist alles bis einschließlich {note}.",
+      "finalGrade": "So entsteht deine Gesamtnote",
+      "weighting": {
+        "GEWICHT": "Jede Modulnote zählt mit dem Gewicht aus der Prüfungsordnung.",
+        "ECTS": "Jede Modulnote zählt nach ihren ECTS-Punkten.",
+        "ECTS_X_GEWICHT": "Jede Modulnote zählt nach ECTS-Punkten mal Gewicht."
+      },
+      "rounding": {
+        "ABSCHNEIDEN": "Es {n, plural, one {zählt nur die erste Nachkommastelle} other {zählen nur {n} Nachkommastellen}}, der Rest wird abgeschnitten und nicht gerundet.",
+        "RUNDEN": "Gerundet wird auf {n, plural, one {eine Nachkommastelle} other {{n} Nachkommastellen}}."
+      },
+      "distinction": "Bis {note} gibt es die Gesamtnote „mit Auszeichnung“.",
+      "ungraded": "Unbenotet: {list}",
+      "choices": "Wahlpflicht und freie Fächer",
+      "electives": "{n} von {total} Wahlpflichtmodulen zählen für den Abschluss. Belegst du mehr, zählen automatisch die besten, oder du wählst selbst.",
+      "subjects": "{name}: {n} Fächer mit je {ects} ECTS. Die Modulnote ist ihr Durchschnitt.",
+      "subjectsMin": "Davon mindestens {n} × {name}.",
+      "extraNotCounted": "Zusatzmodule zählen nicht für ECTS und Gesamtnote.",
+      "attempts": "Prüfungsversuche",
+      "attemptsStandard": "Jede Prüfung hat {n} Versuche.",
+      "attemptsModule": "{name}: {n} Versuche.",
+      "retakeDeadline": "Wiederholungen müssen innerhalb von {n} Monaten stattfinden.",
+      "oralExams": "Mündliche Ergänzungsprüfungen: höchstens {n} im ganzen Studium.",
+      "improvements": "Notenverbesserungen: höchstens {n} Prüfungen.",
+      "improvementsUntil": "Notenverbesserung nur bis zum {n}. Fachsemester.",
+      "examTypes": "Prüfungsarten",
+      "notes": "Gut zu wissen",
+      "source": "Quelle",
+      "disclaimer": "Verbindlich ist immer die offizielle Prüfungsordnung deiner Hochschule."
     },
     "addModule": {
       "title": "Modul hinzufügen",
-      "modeWahlpflicht": "Wahlpflichtmodul aus Katalog",
-      "modeCustom": "Eigenes Ergänzungsmodul",
+      "loading": "Modulkatalog wird geladen…",
+      "modeCatalog": "Wahlpflichtmodul",
+      "modeCatalogDesc": "{n} von {total} Modulen zählen für den Abschluss",
+      "modeSubjectDesc": "{n} Fächer mit je {ects} ECTS",
+      "modeExtra": "Zusatzmodul",
+      "modeExtraDesc": "Freiwillig, zählt nicht für den Abschluss",
+      "modeExtraCounts": "Eigenes Modul, zählt für den Abschluss",
+      "selectModuleLabel": "Modul",
       "selectModule": "Modul auswählen…",
-      "customName": "Modulname",
+      "noModules": "Alle Wahlpflichtmodule sind schon in deinem Plan",
+      "chosen": "{count} von {max} gewählt",
+      "moreThanNeeded": "Du hast schon {max}. Mehr geht, für den Abschluss zählen aber nur {max}.",
+      "suggestion": "Vorschlag übernehmen",
+      "suggestionNone": "Eigenes Fach eintragen",
+      "customName": "Name des Fachs",
+      "category": "Bereich",
+      "categoryNone": "Beliebig",
+      "categoryMin": "Mindestens {n} × {name} ist Pflicht",
       "customEcts": "ECTS-Punkte",
+      "isGraded": "Benotet",
       "save": "Hinzufügen",
       "saving": "Wird hinzugefügt…",
       "close": "Abbrechen",
-      "noModules": "Alle Wahlpflichtmodule bereits hinzugefügt",
-      "isGraded": "Benotet",
-      "wahlpflichtFull": "Limit erreicht – laut PO sind genau 2 Wahlpflichtmodule (12 ECTS) vorgesehen",
-      "ergaenzendHint": "BIN-209 Ergänzende Fächer: Füge 3 Module (je 2 ECTS) hinzu – mind. 1 aus dem BWL-Bereich. Wähle offizielle Namen aus dem Katalog.",
-      "ergaenzendSuggestions": {
-        "label": "Offiziellen PO-Namen übernehmen (optional)",
-        "selectHint": "-- Nur wenn du den PO-Platzhalternamen möchtest --",
-        "bin20901": "Ergänzendes Fach A",
-        "bin20902": "Ergänzendes Fach B",
-        "bin20903": "Ergänzendes Fach C",
-        "bin20904": "Ergänzendes Fach D",
-        "bin20905": "Ergänzendes BWL-Fach A",
-        "bin20906": "Ergänzendes BWL-Fach B",
-        "bin20907": "Ergänzendes BWL-Fach C",
-        "bwlHint": "Mind. 1 deiner 3 Fächer muss ein BWL-Fach sein (laut PO)"
-      },
-      "wpPrerequisitesLocked": "Wahlpflichtmodule zugänglich, sobald Sem 1+2 abgeschlossen sind (PO §6)",
       "loadError": "Fehler beim Laden des Modulkatalogs",
-      "saveError": "Fehler beim Hinzufügen des Moduls",
-      "modeWahlpflichtDesc": "Max. 2 aus 9 PO-Modulen",
-      "modeCustomDesc": "Eigenes Fach (BIN-209)",
-      "wpExplainTitle": "Was sind Wahlpflichtmodule?",
-      "wpExplainBody": "Das sind 9 spezielle Module aus deiner Prüfungsordnung (BIN-211 bis BIN-219). Du wählst genau 2 davon aus – sie ersetzen keine Pflichtmodule, sondern ergänzen deinen Abschluss mit einem Schwerpunkt.",
-      "selectModuleLabel": "Wahlpflichtmodul auswählen",
-      "wpCountHint": "{count} von {max} Wahlpflichtmodulen bereits gewählt",
-      "ergaenzendExplainTitle": "Was sind Ergänzende Fächer (BIN-209)?",
-      "ergaenzendExplainBody": "BIN-209 besteht aus 3 kleinen Kursen à 2 ECTS, die du frei wählen kannst. Trage einfach den echten Kursnamen ein (z. B. \"Planspiel\" oder \"Datenschutz\"). Mindestens 1 Fach muss ein BWL-Fach sein.",
-      "customNamePlaceholder": "z. B. Planspiel, Datenschutz, …"
+      "saveError": "Fehler beim Hinzufügen des Moduls"
     },
     "modal": {
       "title": "Modul bearbeiten",
       "status": "Status",
       "note": "Note",
-      "noteSelect": "-- Note auswählen --",
+      "noteSelect": "Noch keine Note",
       "noteUngraded": "Dieses Modul ist unbenotet",
-      "semester": "Semester (z. B. WS2024/25)",
+      "semester": "Semester",
       "save": "Speichern",
       "saving": "Wird gespeichert…",
       "close": "Schließen",
       "saveError": "Fehler beim Speichern",
-      "prerequisitesHint": "Laut PO §6 sind die Voraussetzungen für dieses Modul noch nicht erfüllt."
+      "prerequisitesHint": "Laut Prüfungsordnung sind die Voraussetzungen für dieses Modul noch nicht erfüllt.",
+      "sws": "{n} SWS",
+      "derived": "Status und Note ergeben sich automatisch aus den Fächern, die du hier eingetragen hast.",
+      "failedAttempts": "Fehlversuche (höchstens {max})",
+      "finallyFailed": "Damit ist das Modul endgültig nicht bestanden.",
+      "category": "Bereich",
+      "categoryNone": "Beliebig",
+      "counts": "Zählt für den Abschluss",
+      "countsAuto": "Automatisch (beste Noten)",
+      "countsYes": "Ja, dieses zählt",
+      "countsNo": "Nein",
+      "remove": "Entfernen",
+      "removeConfirm": "Wirklich entfernen?",
+      "semesterAuto": "Automatisch",
+      "semesterAutoNow": "Automatisch ({sem})",
+      "semesterOption": "{sem} ({n}. Semester)",
+      "failedIn": "Zuletzt nicht bestanden im",
+      "failedInAuto": "Unbekannt",
+      "retakeUntil": "Die Wiederholung muss spätestens im {sem} stattfinden.",
+      "improvementPossible": "Du darfst diese Note mit einem weiteren Versuch verbessern.",
+      "exam": "Prüfung",
+      "examDate": "Datum",
+      "examFrom": "Beginn",
+      "examTo": "Ende",
+      "examRoom": "Raum",
+      "examiner": "Prüfer/in"
     },
     "setup": {
-      "title": "Studiengang auswählen",
-      "subtitle": "Wähle deinen Studiengang an der Hochschule Hannover aus",
+      "title": "StudyNexus einrichten",
+      "subtitle": "Wähl deinen Studiengang. Alles Weitere kommt aus der Prüfungsordnung.",
       "university": "Hochschule",
       "faculty": "Fakultät",
       "program": "Studiengang",
@@ -428,58 +434,128 @@
       "selectProgram": "Studiengang auswählen…",
       "selectExamReg": "Prüfungsordnung auswählen…",
       "selectSemester": "Semester auswählen…",
-      "confirm": "Studiengang bestätigen",
+      "confirm": "Speichern",
       "loading": "Wird geladen…",
       "saving": "Wird gespeichert…",
       "loadError": "Fehler beim Laden der Daten. Bitte Seite neu laden.",
-      "saveError": "Fehler beim Speichern des Studiengangs"
+      "saveError": "Fehler beim Speichern des Studiengangs",
+      "selectUniversity": "Hochschule auswählen…",
+      "subtitleImport": "Lade die PDFs aus dem Hochschulportal hoch, am besten den Notenspiegel zuerst. Das machst du nur einmal.",
+      "finish": "Fertig, zur Übersicht",
+      "useManual": "Lieber von Hand auswählen",
+      "useImport": "Doch PDFs einlesen"
     },
     "semester": {
-      "current": "Aktuelles Semester",
-      "label": "{n}. Semester",
-      "startedWith": "Start: {sem}"
+      "label": "{n}. Semester"
+    },
+    "requirements": {
+      "semesters": "{count, plural, one {Alle Prüfungen aus Semester {list}} other {Alle Prüfungen aus den Semestern {list}}}",
+      "modules": "{list} bestanden",
+      "ects": "mindestens {n} ECTS",
+      "none": "Keine Voraussetzung"
+    },
+    "import": {
+      "button": "PDF einlesen",
+      "title": "PDFs aus dem Hochschulportal",
+      "kinds": {
+        "NOTENSPIEGEL": "Notenspiegel",
+        "PRUEFUNGEN": "Angemeldete Prüfungen",
+        "BEITRAEGE": "Zahlungsbeleg"
+      },
+      "why": {
+        "NOTENSPIEGEL": "bringt Studiengang, Startsemester und alle Noten mit",
+        "PRUEFUNGEN": "bringt Termine, Räume und Prüfer mit",
+        "BEITRAEGE": "bringt deine Semesterbeiträge mit"
+      },
+      "done": "übernommen",
+      "drop": "PDF hierher ziehen oder auswählen",
+      "reading": "Wird gelesen…",
+      "privacy": "Die Datei wird nur gelesen und nicht gespeichert.",
+      "start": "Beginn {sem}",
+      "failedBefore": "{n, plural, one {1 Fehlversuch} other {{n} Fehlversuche}}",
+      "actions": {
+        "NEU": "neu",
+        "GEAENDERT": "geändert",
+        "GLEICH": "unverändert",
+        "BEHALTEN": "bleibt",
+        "UNBEKANNT": "nicht erkannt"
+      },
+      "unknownHint": "Nicht erkannte Zeilen werden übersprungen. Du kannst sie danach von Hand eintragen.",
+      "cancel": "Abbrechen",
+      "apply": "Übernehmen",
+      "applying": "Wird übernommen…",
+      "failed": "Die Datei konnte nicht gelesen werden."
+    },
+    "fees": {
+      "title": "Semesterbeiträge",
+      "description": "Was du bezahlt hast und was als Nächstes kommt.",
+      "loading": "Beiträge werden geladen…",
+      "loadError": "Die Beiträge konnten nicht geladen werden.",
+      "total": "Bisher bezahlt:",
+      "semester": "{n}. Semester",
+      "now": "läuft gerade",
+      "paid": "Bezahlt",
+      "open": "Nicht als bezahlt markiert",
+      "origin": {
+        "EIGEN": "von dir eingetragen",
+        "HOCHSCHULE": "Betrag der Hochschule",
+        "SCHAETZUNG": "Schätzung nach dem letzten Semester",
+        "FEHLT": "noch kein Betrag bekannt"
+      },
+      "period": "Rückmeldung {range}",
+      "reminder": "Rückmeldung für das {sem} läuft bis {date}.",
+      "reminderLate": "Die Rückmeldefrist für das {sem} ist seit {date} vorbei und der Beitrag ist nicht als bezahlt markiert.",
+      "editTitle": "Beitrag {sem} bearbeiten",
+      "defaultItem": "Semesterbeitrag",
+      "itemName": "Posten",
+      "itemAmount": "Betrag in Euro",
+      "addItem": "Posten hinzufügen",
+      "removeItem": "Posten entfernen",
+      "reset": "Eigene Angaben löschen",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "saveError": "Der Beitrag konnte nicht gespeichert werden."
     }
   },
   "settings": {
     "title": "Einstellungen",
-    "description": "Verwalte dein Konto, dein Profil und deine App-Präferenzen.",
-    "tabs": {
-      "profile": "Persönliche Daten",
-      "account": "Konto & Sicherheit",
-      "appearance": "Erscheinungsbild"
-    },
+    "description": "Dein Konto und dein Studiengang.",
     "profile": {
-      "title": "Persönliche Daten",
-      "description": "Diese Daten werden auf deinem digitalen Studentenausweis angezeigt und können nicht geändert werden.",
-      "fullName": "Vollständiger Name",
-      "matrikelnummer": "Matrikelnummer",
-      "birthDate": "Geburtsdatum",
-      "university": "Hochschule"
-    },
-    "account": {
-      "title": "Konto & Sicherheit",
-      "description": "Verwalte deine E-Mail-Adresse und dein Passwort.",
-      "emailLabel": "E-Mail Adresse",
-      "emailHint": "Die E-Mail-Adresse kann nicht geändert werden.",
-      "changePasswordTitle": "Passwort ändern",
-      "oldPassword": "Altes Passwort",
-      "newPassword": "Neues Passwort",
-      "confirmPassword": "Passwort bestätigen",
-      "passwordMismatch": "Passwörter stimmen nicht überein.",
-      "passwordSuccess": "Passwort erfolgreich geändert!",
-      "passwordError": "Fehler beim Ändern des Passworts.",
-      "networkError": "Netzwerkfehler.",
-      "saveButton": "Passwort ändern",
-      "savingButton": "Speichern..."
+      "title": "Profil",
+      "fullName": "Name",
+      "email": "E-Mail",
+      "program": "Studiengang",
+      "start": "Studienbeginn",
+      "startValue": "{sem}, jetzt im {n}. Semester",
+      "changeProgram": "Studiengang ändern"
     },
     "appearance": {
-      "title": "Erscheinungsbild",
-      "description": "Passe das System an deine Bedürfnisse an.",
+      "title": "Darstellung",
       "language": "Sprache",
-      "theme": "Theme (In Kürze verfügbar)",
-      "themeSystem": "System Standard",
-      "themeLight": "Hell",
-      "themeDark": "Dunkel"
+      "theme": "Farben",
+      "themes": {
+        "system": "Wie das Gerät",
+        "light": "Hell",
+        "dark": "Dunkel"
+      }
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "description": "Andere Geräte werden dabei abgemeldet.",
+      "old": "Aktuelles Passwort",
+      "submit": "Passwort ändern",
+      "done": "Passwort geändert.",
+      "failed": "Das Passwort konnte nicht geändert werden."
+    },
+    "delete": {
+      "title": "Konto löschen",
+      "description": "Entfernt dein Konto mit allen Noten, Terminen und Beiträgen.",
+      "open": "Konto löschen",
+      "warning": "Das lässt sich nicht rückgängig machen.",
+      "password": "Zur Sicherheit dein Passwort",
+      "confirm": "Endgültig löschen",
+      "cancel": "Abbrechen",
+      "failed": "Das Konto konnte nicht gelöscht werden."
     }
   },
   "admin": {
@@ -658,7 +734,7 @@
         "toggleVerified": "E-Mail verifiziert",
         "adminFlag": "Admin",
         "resetPassword": "Passwort zurücksetzen",
-        "resetPasswordDesc": "Sendet eine Reset-E-Mail an den Nutzer.",
+        "resetPasswordDesc": "Schickt der Person einen Code, mit dem sie selbst ein neues Passwort setzt.",
         "resetPasswordLoading": "Sende…",
         "resetPasswordSuccess": "Reset-E-Mail wurde gesendet.",
         "resetPasswordError": "Fehler beim Senden der Reset-E-Mail.",
@@ -669,7 +745,8 @@
         "deleteError": "Fehler beim Löschen des Nutzers.",
         "notFound": "Nutzer nicht gefunden.",
         "unknown": "Unbekannt",
-        "never": "Nie"
+        "never": "Nie",
+        "statusSection": "Kontostatus"
       }
     },
     "common": {
@@ -701,7 +778,11 @@
         "bundeslandPlaceholder": "z.B. Niedersachsen",
         "typ": "Typ",
         "fh": "Fachhochschule",
-        "uni": "Universität"
+        "uni": "Universität",
+        "domains": "E-Mail-Endungen",
+        "domainsHint": "Nur mit diesen Endungen kann man sich registrieren, mehrere mit Komma trennen.",
+        "importformat": "Importformat",
+        "importformatHint": "Leer lassen, wenn sich die PDFs dieser Hochschule noch nicht einlesen lassen."
       },
       "facultyForm": {
         "createTitle": "Neue Fakultät",
@@ -725,6 +806,18 @@
         "colFacultyActions": "Aktionen",
         "deleteUni": "Hochschule löschen",
         "deleteUniDesc": "Löscht die Hochschule dauerhaft. Nur möglich wenn keine Fakultäten mehr vorhanden sind."
+      },
+      "calendar": {
+        "title": "Semester: Termine und Beiträge",
+        "description": "Vorlesungszeit, Fristen und Beiträge gelten nach dem Speichern sofort für alle.",
+        "loadError": "Die Semester konnten nicht geladen werden.",
+        "wholeUniversity": "ganze Hochschule",
+        "provisional": "vorläufig",
+        "add": "Semester anlegen",
+        "edit": "Semester bearbeiten",
+        "semester": "Semester (2026W oder 2027S)",
+        "data": "Daten (JSON)",
+        "invalidJson": "Kein gültiges JSON"
       }
     },
     "programs": {
@@ -824,7 +917,13 @@
         "gueltigAb": "Gültig ab",
         "gueltigAbPlaceholder": "z.B. 2019-01-01",
         "istAktuell": "Aktuell gültig"
-      }
+      },
+      "regelwerk": "Regelwerk",
+      "regelwerkDesc": "Notenberechnung, Versuche, Wahlpflicht, Zulassungen und Prüfungsarten als JSON. Änderungen gelten sofort für alle Studierenden dieser PO.",
+      "regelwerkEmpty": "Noch kein Regelwerk hinterlegt, es gelten Standardwerte.",
+      "regelwerkEdit": "Regelwerk bearbeiten",
+      "regelwerkInvalid": "Kein gültiges JSON",
+      "importNotArray": "Erwartet wird eine JSON-Liste"
     },
     "modules": {
       "title": "Module",
@@ -1003,19 +1102,14 @@
       "pdfComingSoon": "Noch nicht verfügbar — wird in Sprint 7 implementiert."
     }
   },
-  "profile": {
-    "title": "Dein Studentenausweis",
-    "description": "Digitale Repräsentation deines Profils bei StudyNexus.",
-    "idSubtitle": "Gültig für das aktuelle Semester",
-    "unknown": "Unbekannt",
-    "empty": "—",
-    "fields": {
-      "name": "Name",
-      "matrikelnummer": "Matrikel-Nr.",
-      "birthDate": "Geburtsdatum",
-      "university": "Hochschule",
-      "program": "Studiengang"
-    },
-    "editLink": "Profil in den Einstellungen ansehen"
+  "common": {
+    "close": "Schließen",
+    "networkError": "StudyNexus ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal.",
+    "noModule": "Kein Modul",
+    "withoutSemester": "Ohne Semester"
+  },
+  "notFound": {
+    "text": "Diese Seite gibt es nicht.",
+    "home": "Zur Startseite"
   }
 }

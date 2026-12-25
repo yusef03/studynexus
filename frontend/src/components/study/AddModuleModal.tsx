@@ -1,315 +1,216 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import type { ModuleResponse, ModulesBySemester, UserProgramResponse } from "@/types/study";
-import { useAddModule } from "@/hooks/queries/useAddModule";
-
-const BIN_209_SUGGESTIONS = [
-  { key: "bin20901", isBwl: false },
-  { key: "bin20902", isBwl: false },
-  { key: "bin20903", isBwl: false },
-  { key: "bin20904", isBwl: false },
-  { key: "bin20905", isBwl: true },
-  { key: "bin20906", isBwl: true },
-  { key: "bin20907", isBwl: true },
-] as const;
+import { localText } from "@/lib/regelwerk";
+import { Dialog } from "@/components/ui/dialog";
+import { Hinweis } from "@/components/ui/feedback";
+import { Select } from "@/components/ui/select";
+import { useAddModule, useModuleCatalog } from "@/hooks/queries/study";
+import type { StudentModuleResponse, UserProgramResponse } from "@/types/study";
 
 interface Props {
-  alreadyAddedModuleIds: Set<string>;
-  wahlpflichtCount?: number;
-  /** null = non-BIN or loading; true = Sem 1+2 complete; false = prerequisites not met */
-  wpPrerequisitesMet?: boolean | null;
+  program: UserProgramResponse;
+  studentModules: StudentModuleResponse[];
   onClose: () => void;
 }
 
-const selectClass = cn(
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2",
-  "text-sm ring-offset-background",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-  "disabled:cursor-not-allowed disabled:opacity-50",
-);
+const CATALOG = "catalog";
+const EXTRA = "extra";
 
-export function AddModuleModal({ alreadyAddedModuleIds, wahlpflichtCount = 0, wpPrerequisitesMet = null, onClose }: Props) {
+export function AddModuleModal({ program, studentModules, onClose }: Props) {
   const t = useTranslations("dashboard.addModule");
-
-  const [mode, setMode] = useState<"wahlpflicht" | "custom">("wahlpflicht");
-  const [catalog, setCatalog] = useState<ModuleResponse[]>([]);
-  const [selectedModuleId, setSelectedModuleId] = useState("");
-  const [customName, setCustomName] = useState("");
-  const [customEcts, setCustomEcts] = useState("2");
-  const [customIsGraded, setCustomIsGraded] = useState(true);
-  const [selectedSuggestionKey, setSelectedSuggestionKey] = useState<string>("");
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
-
+  const locale = useLocale();
+  const { regelwerk } = program;
+  const { data: catalog = [], isLoading, isError } = useModuleCatalog(program.exam_regulation_id);
   const addModule = useAddModule();
 
-  const handleSuggestionChange = (key: string) => {
-    setSelectedSuggestionKey(key);
-    if (!key) return;
-    const label = t(`ergaenzendSuggestions.${key}` as Parameters<typeof t>[0]);
-    setCustomName(label);
-    setCustomEcts("2");
+  // CATALOG, EXTRA oder die ID eines Sammelmoduls
+  const [mode, setMode] = useState(CATALOG);
+  const [moduleId, setModuleId] = useState("");
+  const [name, setName] = useState("");
+  const [ects, setEcts] = useState("");
+  const [benotet, setBenotet] = useState(true);
+  const [kategorie, setKategorie] = useState("");
+
+  const added = new Set(studentModules.map((sm) => sm.module_id));
+  const wahlmodule = catalog.filter((m) => m.modul_typ !== "PFLICHT");
+  const available = wahlmodule.filter((m) => !added.has(m.id));
+  const gewaehlt = studentModules.filter((sm) => sm.module?.modul_typ === "WAHLPFLICHT").length;
+  const noetig = regelwerk.wahlpflicht?.anzahl;
+
+  const sammelmodule = regelwerk.sammelmodule.flatMap((regel) => {
+    const modul = catalog.find((m) => m.kuerzel === regel.modul);
+    return modul ? [{ regel, modul }] : [];
+  });
+  const sammel = sammelmodule.find((s) => s.modul.id === mode);
+  const vorhanden = studentModules.filter((sm) => sm.parent_module_id === mode).length;
+
+  const changeMode = (next: string) => {
+    setMode(next);
+    setKategorie("");
+    const regel = sammelmodule.find((s) => s.modul.id === next)?.regel;
+    setEcts(regel ? String(regel.ects_pro_fach) : "");
   };
 
-  const selectedSuggestion = BIN_209_SUGGESTIONS.find((s) => s.key === selectedSuggestionKey) ?? null;
-
-  useEffect(() => {
-    fetch("/api/study/program")
-      .then((res) => {
-        if (!res.ok) throw new Error();
-        return res.json() as Promise<UserProgramResponse>;
-      })
-      .then((prog) =>
-        fetch(`/api/exam-regulations/${prog.exam_regulation_id}/modules`)
-      )
-      .then((res) => {
-        if (!res.ok) throw new Error();
-        return res.json() as Promise<ModulesBySemester[]>;
-      })
-      .then((groups) => {
-        const allModules = groups.flatMap((g) => g.modules);
-        const available = allModules.filter(
-          (m) => m.modul_typ === "WAHLPFLICHT" && !alreadyAddedModuleIds.has(m.id)
-        );
-        setCatalog(available);
-      })
-      .catch(() => setLoadError(t("loadError")))
-      .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const applySuggestion = (index: string) => {
+    const vorschlag = sammel?.regel.vorschlaege[Number(index)];
+    if (index === "" || !vorschlag) return;
+    setName(vorschlag.name);
+    setEcts(String(vorschlag.ects));
+    setKategorie(vorschlag.kategorie ?? "");
+  };
 
   const handleSave = () => {
-    setSaveError(null);
-
     const body =
-      mode === "wahlpflicht"
-        ? { module_id: selectedModuleId }
-        : { custom_name: customName.trim(), custom_ects: parseInt(customEcts, 10), custom_ist_benotet: customIsGraded };
-
-    addModule.mutate(body, {
-      onSuccess: () => onClose(),
-      onError: (err) => setSaveError(err.message || t("saveError")),
-    });
+      mode === CATALOG
+        ? { module_id: moduleId }
+        : {
+            custom_name: name.trim(),
+            custom_ects: Number(ects),
+            custom_ist_benotet: benotet,
+            ...(sammel && { parent_module_id: sammel.modul.id, kategorie: kategorie || null }),
+          };
+    addModule.mutate(body, { onSuccess: onClose });
   };
 
-  const wahlpflichtFull = wahlpflichtCount >= 2;
-  const wpLocked = wpPrerequisitesMet === false;
-
   const canSave =
-    mode === "wahlpflicht"
-      ? !!selectedModuleId && !wahlpflichtFull && !wpLocked
-      : customName.trim().length > 0 &&
-        customEcts.trim().length > 0 &&
-        Number.isInteger(Number(customEcts)) &&
-        Number(customEcts) > 0;
+    mode === CATALOG ? !!moduleId : name.trim().length > 0 && Number.isInteger(Number(ects)) && Number(ects) > 0;
+
+  const modes = [
+    { key: CATALOG, title: t("modeCatalog"), desc: noetig ? t("modeCatalogDesc", { n: noetig, total: wahlmodule.length }) : "" },
+    ...sammelmodule.map(({ regel, modul }) => ({
+      key: modul.id,
+      title: modul.name,
+      desc: t("modeSubjectDesc", { n: regel.anzahl, ects: regel.ects_pro_fach }),
+    })),
+    { key: EXTRA, title: t("modeExtra"), desc: regelwerk.zusatzmodule_zaehlen ? t("modeExtraCounts") : t("modeExtraDesc") },
+  ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div
-        className="fixed inset-0 bg-black/50"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+    <Dialog
+      title={t("title")}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose} disabled={addModule.isPending}>{t("close")}</Button>
+          <Button onClick={handleSave} disabled={!canSave || addModule.isPending || isLoading || isError}>
+            {addModule.isPending ? t("saving") : t("save")}
+          </Button>
+        </>
+      }
+    >
+          {isLoading && <p className="text-sm text-muted-foreground">{t("loading")}</p>}
+          {isError && <p className="text-sm text-destructive" role="alert">{t("loadError")}</p>}
 
-      <div className="relative z-50 w-full max-w-md mx-4 rounded-lg border bg-background shadow-lg">
-        <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="text-base font-semibold">{t("title")}</h2>
-          <button
-            onClick={onClose}
-            className="text-muted-foreground hover:text-foreground"
-            aria-label={t("close")}
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="px-6 py-4 space-y-4">
-          {/* Mode selector */}
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setMode("wahlpflicht")}
-              className={cn(
-                "rounded-md border px-3 py-2 text-sm text-left transition-colors",
-                mode === "wahlpflicht"
-                  ? "border-primary bg-primary/5 text-primary font-medium"
-                  : "border-input text-muted-foreground hover:border-foreground/40",
-              )}
-            >
-              <div className="font-medium text-sm">{t("modeWahlpflicht")}</div>
-              <div className="text-xs opacity-70 mt-0.5">{t("modeWahlpflichtDesc")}</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("custom")}
-              className={cn(
-                "rounded-md border px-3 py-2 text-sm text-left transition-colors",
-                mode === "custom"
-                  ? "border-primary bg-primary/5 text-primary font-medium"
-                  : "border-input text-muted-foreground hover:border-foreground/40",
-              )}
-            >
-              <div className="font-medium text-sm">{t("modeCustom")}</div>
-              <div className="text-xs opacity-70 mt-0.5">{t("modeCustomDesc")}</div>
-            </button>
-          </div>
-
-          {/* ── WAHLPFLICHT MODE ── */}
-          {mode === "wahlpflicht" && (
+          {!isLoading && !isError && (
             <>
-              {/* Explanation box */}
-              <div className="text-xs text-muted-foreground bg-muted/50 rounded-md px-3 py-2 space-y-1">
-                <p className="font-medium text-foreground">{t("wpExplainTitle")}</p>
-                <p>{t("wpExplainBody")}</p>
+              <div className="space-y-2">
+                {modes.map((m) => (
+                  <button
+                    key={m.key}
+                    type="button"
+                    aria-pressed={mode === m.key}
+                    onClick={() => changeMode(m.key)}
+                    className={cn(
+                      "w-full rounded-md border px-3 py-2 text-left transition-colors",
+                      mode === m.key
+                        ? "border-primary bg-primary/5 text-primary"
+                        : "border-input text-muted-foreground hover:border-foreground/40",
+                    )}
+                  >
+                    <div className="font-medium text-sm">{m.title}</div>
+                    {m.desc && <div className="text-xs opacity-80 mt-0.5">{m.desc}</div>}
+                  </button>
+                ))}
               </div>
 
-              {wpLocked && (
-                <p className="text-sm text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-md px-3 py-2">
-                  {t("wpPrerequisitesLocked")}
-                </p>
-              )}
-
-              {loading && (
-                <p className="text-sm text-muted-foreground">{t("loadError")}</p>
-              )}
-              {loadError && (
-                <p className="text-sm text-destructive" role="alert">{loadError}</p>
-              )}
-
-              {!loading && !loadError && (
+              {mode === CATALOG && (
                 <div className="space-y-1.5">
                   <Label htmlFor="add-module-select">{t("selectModuleLabel")}</Label>
-                  {wahlpflichtFull ? (
-                    <p className="text-sm text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-md px-3 py-2">
-                      {t("wahlpflichtFull")}
-                    </p>
-                  ) : catalog.length === 0 ? (
+                  {available.length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t("noModules")}</p>
                   ) : (
-                    <select
-                      id="add-module-select"
-                      className={selectClass}
-                      value={selectedModuleId}
-                      onChange={(e) => setSelectedModuleId(e.target.value)}
-                    >
+                    <Select id="add-module-select" value={moduleId} onChange={(e) => setModuleId(e.target.value)}>
                       <option value="">{t("selectModule")}</option>
-                      {catalog.map((m) => (
+                      {available.map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.kuerzel ? `${m.kuerzel} – ` : ""}{m.name} ({m.ects} ECTS)
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   )}
-                  {wahlpflichtCount > 0 && !wahlpflichtFull && (
+                  {noetig !== undefined && (
                     <p className="text-xs text-muted-foreground">
-                      {t("wpCountHint", { count: wahlpflichtCount, max: 2 })}
+                      {gewaehlt < noetig ? t("chosen", { count: gewaehlt, max: noetig }) : t("moreThanNeeded", { max: noetig })}
                     </p>
                   )}
                 </div>
               )}
-            </>
-          )}
 
-          {/* ── CUSTOM / ERGAENZEND MODE ── */}
-          {mode === "custom" && (
-            <>
-              {/* Explanation box */}
-              <div className="text-xs text-muted-foreground bg-muted/50 rounded-md px-3 py-2 space-y-1">
-                <p className="font-medium text-foreground">{t("ergaenzendExplainTitle")}</p>
-                <p>{t("ergaenzendExplainBody")}</p>
-              </div>
+              {mode !== CATALOG && (
+                <>
+                  {sammel && sammel.regel.vorschlaege.length > 0 && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="add-suggestion">{t("suggestion")}</Label>
+                      <Select id="add-suggestion" defaultValue="" onChange={(e) => applySuggestion(e.target.value)}>
+                        <option value="">{t("suggestionNone")}</option>
+                        {sammel.regel.vorschlaege.map((v, i) => (
+                          <option key={v.name} value={i}>{v.name}</option>
+                        ))}
+                      </Select>
+                    </div>
+                  )}
 
-              {/* 1. Course name – primary field */}
-              <div className="space-y-1.5">
-                <Label htmlFor="add-custom-name">{t("customName")}</Label>
-                <Input
-                  id="add-custom-name"
-                  value={customName}
-                  onChange={(e) => setCustomName(e.target.value)}
-                  placeholder={t("customNamePlaceholder")}
-                />
-              </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="add-custom-name">{t("customName")}</Label>
+                    <Input id="add-custom-name" value={name} onChange={(e) => setName(e.target.value)} />
+                  </div>
 
-              {/* 2. PO official name suggestion – optional, secondary */}
-              <details className="group">
-                <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground select-none list-none flex items-center gap-1">
-                  <span className="group-open:hidden">▸</span>
-                  <span className="group-open:hidden">▾</span>
-                  {t("ergaenzendSuggestions.label")}
-                </summary>
-                <div className="mt-2 space-y-1.5">
-                  <select
-                    id="add-suggestion-select"
-                    className={selectClass}
-                    value={selectedSuggestionKey}
-                    onChange={(e) => handleSuggestionChange(e.target.value)}
-                  >
-                    <option value="">{t("ergaenzendSuggestions.selectHint")}</option>
-                    {BIN_209_SUGGESTIONS.map((s) => (
-                      <option key={s.key} value={s.key}>
-                        {t(`ergaenzendSuggestions.${s.key}` as Parameters<typeof t>[0])}
-                      </option>
-                    ))}
-                  </select>
-                  {selectedSuggestion && !selectedSuggestion.isBwl && (
-                    <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-md px-3 py-2">
-                      {t("ergaenzendSuggestions.bwlHint")}
+                  {sammel && sammel.regel.kategorien.length > 0 && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="add-category">{t("category")}</Label>
+                      <Select id="add-category" value={kategorie} onChange={(e) => setKategorie(e.target.value)}>
+                        <option value="">{t("categoryNone")}</option>
+                        {sammel.regel.kategorien.map((k) => (
+                          <option key={k.key} value={k.key}>{localText(k.name, locale)}</option>
+                        ))}
+                      </Select>
+                      {sammel.regel.kategorien.filter((k) => k.mindestens > 0).map((k) => (
+                        <p key={k.key} className="text-xs text-muted-foreground">
+                          {t("categoryMin", { n: k.mindestens, name: localText(k.name, locale) })}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="add-custom-ects">{t("customEcts")}</Label>
+                    <Input id="add-custom-ects" type="number" min="1" max="60" value={ects} onChange={(e) => setEcts(e.target.value)} />
+                  </div>
+
+                  <label className="flex items-center gap-2 cursor-pointer text-sm">
+                    <input type="checkbox" checked={benotet} onChange={(e) => setBenotet(e.target.checked)} className="h-4 w-4 rounded border-input" />
+                    {t("isGraded")}
+                  </label>
+
+                  {sammel && (
+                    <p className="text-xs text-muted-foreground">
+                      {vorhanden < sammel.regel.anzahl
+                        ? t("chosen", { count: vorhanden, max: sammel.regel.anzahl })
+                        : t("moreThanNeeded", { max: sammel.regel.anzahl })}
                     </p>
                   )}
-                </div>
-              </details>
-
-              {/* 3. ECTS */}
-              <div className="space-y-1.5">
-                <Label htmlFor="add-custom-ects">{t("customEcts")}</Label>
-                <Input
-                  id="add-custom-ects"
-                  type="number"
-                  min="1"
-                  max="30"
-                  value={customEcts}
-                  onChange={(e) => setCustomEcts(e.target.value)}
-                  placeholder="2"
-                />
-              </div>
-
-              {/* 4. Graded */}
-              <label className="flex items-center gap-2 cursor-pointer text-sm">
-                <input
-                  type="checkbox"
-                  checked={customIsGraded}
-                  onChange={(e) => setCustomIsGraded(e.target.checked)}
-                  className="h-4 w-4 rounded border-input"
-                />
-                {t("isGraded")}
-              </label>
+                </>
+              )}
             </>
           )}
 
-          {saveError && (
-            <p className="text-sm text-destructive" role="alert">{saveError}</p>
-          )}
-        </div>
-
-        <div className="flex justify-end gap-2 border-t px-6 py-4">
-          <Button variant="outline" onClick={onClose} disabled={addModule.isPending}>
-            {t("close")}
-          </Button>
-          <Button
-            onClick={handleSave}
-            disabled={!canSave || addModule.isPending || loading || !!loadError}
-          >
-            {addModule.isPending ? t("saving") : t("save")}
-          </Button>
-        </div>
-      </div>
-    </div>
+          {addModule.isError && <Hinweis art="fehler">{addModule.error.message || t("saveError")}</Hinweis>}
+    </Dialog>
   );
 }

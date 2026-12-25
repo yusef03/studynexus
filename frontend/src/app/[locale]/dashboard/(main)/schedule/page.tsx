@@ -1,20 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { ScheduleBoard } from "@/components/schedule/ScheduleBoard";
+import { Seitenkopf } from "@/components/ui/feedback";
+import { heute } from "@/lib/heute";
 
-export default async function SchedulePage() {
-  const t = await getTranslations("dashboard");
-
+export default async function Page() {
+  const t = await getTranslations("dashboard.schedule");
   return (
-    <div className="p-6 lg:p-10 h-full flex flex-col">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">{t("schedule.title")}</h1>
-        <p className="mt-2 text-muted-foreground">
-          {t("schedule.description")}
-        </p>
-      </div>
-      <div className="flex-1 overflow-hidden">
-        <ScheduleBoard />
-      </div>
-    </div>
+    <>
+      <Seitenkopf title={t("title")} description={t("description")} />
+      <ScheduleBoard heute={await heute()} />
+    </>
   );
 }

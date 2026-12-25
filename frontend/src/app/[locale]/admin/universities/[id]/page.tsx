@@ -7,16 +7,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Trash2 } from "lucide-react";
 import { useAdminUniversity } from "@/hooks/admin/useAdminUniversities";
 import { useAdminSession } from "@/hooks/useAdminSession";
-import { adminMutate } from "@/lib/adminFetch";
+import { AdminError, adminMutate } from "@/lib/adminFetch";
 import { AdminFormModal } from "@/components/admin/AdminFormModal";
 import { DeleteDialog } from "@/components/admin/DeleteDialog";
+import { SemesterCalendars } from "@/components/admin/SemesterCalendars";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { AdminUniversity, AdminFaculty } from "@/types/admin";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border bg-card p-4 sm:p-5 space-y-1">
+    <div className="rounded-xl border bg-card shadow-sm p-4 sm:p-5 space-y-1">
       <h2 className="text-sm font-semibold mb-3">{title}</h2>
       {children}
     </div>
@@ -32,10 +34,8 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-interface Props { params: { id: string } }
-
-export default function AdminUniversityDetailPage({ params }: Props) {
-  const { id } = params;
+export default function AdminUniversityDetailPage() {
+  const { id } = useParams<{ id: string }>();
   const t = useTranslations("admin.universities");
   const tc = useTranslations("admin.common");
   const locale = useLocale();
@@ -47,6 +47,7 @@ export default function AdminUniversityDetailPage({ params }: Props) {
 
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<Partial<AdminUniversity>>({});
+  const [domains, setDomains] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -59,7 +60,8 @@ export default function AdminUniversityDetailPage({ params }: Props) {
 
   function openEdit() {
     if (!uni) return;
-    setEditForm({ name: uni.name, kuerzel: uni.kuerzel, stadt: uni.stadt, bundesland: uni.bundesland, typ: uni.typ });
+    setEditForm({ name: uni.name, kuerzel: uni.kuerzel, stadt: uni.stadt, bundesland: uni.bundesland, typ: uni.typ, importformat: uni.importformat });
+    setDomains(uni.email_domains.join(", "));
     setSaveMsg(null);
     setEditOpen(true);
   }
@@ -68,13 +70,15 @@ export default function AdminUniversityDetailPage({ params }: Props) {
     setSaving(true);
     setSaveMsg(null);
     try {
-      await adminMutate<AdminUniversity>(`universities/${id}`, "PATCH", { body: editForm });
+      await adminMutate<AdminUniversity>(`universities/${id}`, "PATCH", {
+        body: { ...editForm, email_domains: domains.split(/[\s,]+/).filter(Boolean) },
+      });
       qc.invalidateQueries({ queryKey: ["admin-university", id] });
       qc.invalidateQueries({ queryKey: ["admin-universities"] });
       setSaveMsg({ ok: true, text: tc("saved") });
       setEditOpen(false);
-    } catch {
-      setSaveMsg({ ok: false, text: tc("saveError") });
+    } catch (e) {
+      setSaveMsg({ ok: false, text: e instanceof AdminError ? e.detail : tc("saveError") });
     } finally {
       setSaving(false);
     }
@@ -156,6 +160,8 @@ export default function AdminUniversityDetailPage({ params }: Props) {
           <InfoRow label={t("detail.stadt")} value={uni.stadt} />
           <InfoRow label={t("detail.bundesland")} value={uni.bundesland} />
           <InfoRow label={t("detail.typ")} value={uni.typ} />
+          <InfoRow label={t("form.domains")} value={uni.email_domains.join(", ") || null} />
+          <InfoRow label={t("form.importformat")} value={uni.importformat} />
         </dl>
       </SectionCard>
 
@@ -189,6 +195,10 @@ export default function AdminUniversityDetailPage({ params }: Props) {
             {t("detail.addFaculty")}
           </Button>
         </div>
+      </SectionCard>
+
+      <SectionCard title={t("calendar.title")}>
+        <SemesterCalendars universityId={id} />
       </SectionCard>
 
       {/* Danger zone */}
@@ -239,6 +249,17 @@ export default function AdminUniversityDetailPage({ params }: Props) {
               <option value="Uni">{t("form.uni")}</option>
             </select>
           </div>
+          <div className="space-y-1">
+            <label htmlFor="uni-domains" className="text-sm font-medium">{t("form.domains")}</label>
+            <Input id="uni-domains" value={domains} onChange={(e) => setDomains(e.target.value)} />
+            <p className="text-xs text-muted-foreground">{t("form.domainsHint")}</p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="uni-import" className="text-sm font-medium">{t("form.importformat")}</label>
+            <Input id="uni-import" value={editForm.importformat ?? ""} onChange={(e) => setEditForm((f) => ({ ...f, importformat: e.target.value || null }))} />
+            <p className="text-xs text-muted-foreground">{t("form.importformatHint")}</p>
+          </div>
+          {saveMsg && !saveMsg.ok && <p role="alert" className="whitespace-pre-line text-sm text-red-500">{saveMsg.text}</p>}
         </div>
       </AdminFormModal>
 

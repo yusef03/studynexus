@@ -1,5 +1,7 @@
-export type TaskStatus = "TODO" | "IN_PROGRESS" | "EXAM_READY" | "DONE";
-export type TaskPriority = "LOW" | "MEDIUM" | "HIGH";
+export const TASK_STATUS = ["TODO", "IN_PROGRESS", "EXAM_READY", "DONE"] as const;
+export type TaskStatus = (typeof TASK_STATUS)[number];
+export const TASK_PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
 export interface Task {
   id: string;
@@ -27,13 +29,4 @@ export interface TaskCreate {
   is_submission?: boolean;
 }
 
-export interface TaskUpdate {
-  title?: string;
-  description?: string | null;
-  status?: TaskStatus;
-  priority?: TaskPriority;
-  due_date?: string | null;
-  position?: number;
-  module_id?: string | null;
-  is_submission?: boolean;
-}
+export type TaskUpdate = Partial<TaskCreate>;

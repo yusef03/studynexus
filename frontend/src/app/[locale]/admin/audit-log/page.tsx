@@ -159,7 +159,7 @@ export default function AdminAuditLogPage() {
       </div>
 
       {/* Filters */}
-      <div className="rounded-lg border bg-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="rounded-xl border bg-card shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
           <label className="text-xs font-medium text-muted-foreground mb-1 block">
             {t("filterEntityType")}
@@ -248,7 +248,7 @@ export default function AdminAuditLogPage() {
 
       {/* Empty */}
       {!isLoading && !error && data?.items.length === 0 && (
-        <div className="rounded-lg border bg-card p-12 text-center">
+        <div className="rounded-xl border bg-card shadow-sm p-12 text-center">
           <CheckCircle2 className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
           <p className="text-sm text-muted-foreground">{t("noEntries")}</p>
         </div>
@@ -280,7 +280,7 @@ export default function AdminAuditLogPage() {
                 </div>
 
                 {/* Card */}
-                <div className="flex-1 rounded-lg border bg-card p-3 sm:p-4 space-y-2">
+                <div className="flex-1 rounded-xl border bg-card shadow-sm p-3 sm:p-4 space-y-2">
                   <div className="flex flex-wrap items-start gap-2 justify-between">
                     <div className="flex flex-wrap items-center gap-2">
                       <ActionBadge

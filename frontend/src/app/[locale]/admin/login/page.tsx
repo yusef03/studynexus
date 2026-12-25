@@ -2,16 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAdminSession } from "@/hooks/useAdminSession";
 
-interface Props {
-  params: { locale: string };
-}
-
-export default function AdminLoginPage({ params: { locale } }: Props) {
+export default function AdminLoginPage() {
+  const locale = useLocale();
   const t = useTranslations("admin.login");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);

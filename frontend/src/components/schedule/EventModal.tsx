@@ -1,229 +1,188 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { ModuleSelect } from "@/components/study/ModuleSelect";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Hinweis } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
-import { Event, EventType, EventUpdate } from "@/types/event";
-import { useUserModules } from "@/hooks/queries/useUserModules";
-import { useTranslations } from "next-intl";
-
-const selectClass = cn(
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2",
-  "text-base md:text-sm ring-offset-background",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-  "disabled:cursor-not-allowed disabled:opacity-50",
-);
+import { Select } from "@/components/ui/select";
+import { kollisionMit, useDeleteEvent, useSaveEvent } from "@/hooks/queries/planer";
+import { minuten, uhrzeit, wochentag } from "@/lib/datum";
+import { semesterLabel, semesterPlus } from "@/lib/semesterUtils";
+import { EVENT_TYPES, type Event, type EventInput, type EventType } from "@/types/event";
 
 interface Props {
-  event: Event | null;
-  initialDate?: { day_of_week: number; start_time: string }; 
+  /** Fehlt bei einem neuen Termin */
+  event?: Event;
+  tag: string;
+  zeit?: string;
+  semester: string;
   onClose: () => void;
-  onSave: (id: string | null, payload: EventUpdate, force: boolean) => void;
-  onDelete: (id: string) => void;
-  isSaving: boolean;
-  semesterTag: string; // Passed from parent
-  collisionWarning?: string | null;
 }
 
-export function EventModal({ event, initialDate, onClose, onSave, onDelete, isSaving, semesterTag, collisionWarning }: Props) {
+/** Üblicher Block von 90 Minuten */
+function plus90(zeit: string): string {
+  const min = Math.min(minuten(zeit) + 90, 23 * 60 + 59);
+  return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+}
+
+export function EventModal({ event, tag, zeit = "10:00", semester, onClose }: Props) {
   const t = useTranslations("dashboard.schedule.modal");
-  const [title, setTitle] = useState(event?.title || "");
-  const [eventType, setEventType] = useState<EventType>(event?.event_type || "LECTURE");
-  const [dayOfWeek, setDayOfWeek] = useState(event?.day_of_week ?? initialDate?.day_of_week ?? 0);
-  const [eventDate, setEventDate] = useState(event?.event_date?.substring(0, 10) || "");
-  const [startTime, setStartTime] = useState(event?.start_time?.substring(0, 5) || initialDate?.start_time || "10:00");
-  const [endTime, setEndTime] = useState(event?.end_time?.substring(0, 5) || "11:30");
-  const [location, setLocation] = useState(event?.location || "");
-  const [lecturer, setLecturer] = useState(event?.lecturer || "");
-  const [moduleId, setModuleId] = useState(event?.module_id || "");
-  const [isRecurring, setIsRecurring] = useState(event?.is_recurring ?? true);
-  const [isHidden, setIsHidden] = useState(event?.is_hidden ?? false);
+  const locale = useLocale();
+  const [werte, setWerte] = useState<EventInput>(() =>
+    event
+      ? { ...event, start_time: uhrzeit(event.start_time) || null, end_time: uhrzeit(event.end_time) || null }
+      : {
+          title: "", event_type: "LECTURE", semester, is_recurring: true, day_of_week: wochentag(tag), event_date: tag,
+          intervall_wochen: 1, gueltig_ab: null, gueltig_bis: null, start_time: zeit, end_time: plus90(zeit),
+          location: null, lecturer: null, is_hidden: false, module_id: null,
+        },
+  );
+  const speichern = useSaveEvent();
+  const loeschen = useDeleteEvent();
+  const setze = (neu: Partial<EventInput>) => {
+    setWerte((alt) => ({ ...alt, ...neu }));
+    speichern.reset(); // die Warnung galt für die alten Angaben
+  };
+  const ueberschneidung = kollisionMit(speichern.error);
+  const busy = speichern.isPending || loeschen.isPending;
+  const fehler = ueberschneidung ? loeschen.error : speichern.error ?? loeschen.error;
+  const w = werte;
 
-  const { data: modulesBySemester } = useUserModules();
-  
-  // Smart Title Effect
-  useEffect(() => {
-    if (moduleId && modulesBySemester) {
-      for (const group of modulesBySemester) {
-        const mod = group.modules.find(m => m.id === moduleId);
-        if (mod) {
-          const modName = mod.module?.name || mod.custom_name;
-          if (modName && (title === "" || title.length < 3)) {
-            setTitle(modName);
-          }
-          break;
-        }
-      }
-    }
-  }, [moduleId]);
-
-  // Klausur Failsafe
-  useEffect(() => {
-    if (eventType === "EXAM") {
-      setIsRecurring(false);
-    }
-  }, [eventType]);
-
-  const handleSave = () => {
-    // If there is a collision warning, it means user clicked "Demnach Speichern"
-    const force = !!collisionWarning;
-
-    onSave(event?.id || null, {
-      title: title.trim(),
-      event_type: eventType,
-      semester_tag: semesterTag,
-      day_of_week: isRecurring ? dayOfWeek : null,
-      event_date: isRecurring ? null : (eventDate || null),
-      start_time: startTime + ":00",
-      end_time: endTime + ":00",
-      location: location.trim() || null,
-      lecturer: lecturer.trim() || null,
-      module_id: moduleId || null,
-      is_recurring: isRecurring,
-      is_hidden: isHidden
-    }, force);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const { title, event_type, is_recurring, start_time, end_time, location, lecturer, is_hidden, module_id, intervall_wochen, gueltig_ab, gueltig_bis } = w;
+    const json: EventInput = {
+      title, event_type, is_recurring, start_time, end_time, location, lecturer, is_hidden, module_id, intervall_wochen, gueltig_ab, gueltig_bis,
+      day_of_week: is_recurring ? w.day_of_week : null,
+      event_date: is_recurring ? null : w.event_date,
+      semester: is_recurring ? w.semester : null, // folgt sonst aus dem Datum
+    };
+    speichern.mutate({ id: event?.id ?? null, trotzdem: ueberschneidung !== null, json }, { onSuccess: onClose });
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-
-      <div className="relative w-full max-w-lg rounded-xl border bg-background shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="text-lg font-semibold">{event ? t("editTitle") : t("newTitle")}</h2>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">✕</button>
-        </div>
-
-        <div className="px-6 py-6 space-y-5 overflow-y-auto">
-          {collisionWarning && (
-            <div className="p-3 mb-4 rounded-md bg-yellow-500/10 border border-yellow-500/50 text-sm text-yellow-800 dark:text-yellow-200">
-              <span className="font-bold flex items-center gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                {t("collisionAlert")}
-              </span>
-              <div className="mt-1 opacity-90">{collisionWarning}</div>
-              <div className="mt-2 font-medium">{t("collisionQuestion")}</div>
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-             <Label>{t("titleLabel")}</Label>
-             <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("titlePlaceholder")} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label>{t("typeLabel")}</Label>
-              <select className={selectClass} value={eventType} onChange={(e) => setEventType(e.target.value as EventType)}>
-                <option value="LECTURE">{t("types.LECTURE")}</option>
-                <option value="EXERCISE">{t("types.EXERCISE")}</option>
-                <option value="TUTORIAL">{t("types.TUTORIAL")}</option>
-                <option value="SEMINAR">{t("types.SEMINAR")}</option>
-                <option value="PRACTICUM">{t("types.PRACTICUM")}</option>
-                <option value="CUSTOM_STUDY">{t("types.CUSTOM_STUDY")}</option>
-                <option value="FOCUS" className="text-amber-600 font-bold">{t("types.FOCUS")}</option>
-                <option value="EXAM" className="text-red-500 font-bold">{t("types.EXAM")}</option>
-                <option value="WORK" className="text-orange-500">{t("types.WORK")}</option>
-                <option value="LIFE" className="text-purple-500">{t("types.LIFE")}</option>
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label>{t("moduleLabel")}</Label>
-              <select className={selectClass} value={moduleId} onChange={(e) => setModuleId(e.target.value)}>
-                <option value="">{t("noModule")}</option>
-                {modulesBySemester?.map((group, idx) => (
-                  <optgroup key={idx} label={group.semester ? t("semesterGroup", { n: group.semester }) : t("freeGroup")}>
-                    {group.modules.map((sm: any) => (
-                      <option key={sm.id} value={sm.id}>
-                        {sm.module?.name || sm.custom_name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="flex gap-6 py-2 border-y border-dashed my-2">
-            <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-              <input 
-                type="checkbox" 
-                checked={isRecurring} 
-                onChange={e => setIsRecurring(e.target.checked)} 
-                disabled={eventType === "EXAM"}
-                className="rounded border-gray-300" 
-              />
-              {t("recurringLabel")}
-            </label>
-            
-            <label className="flex items-center gap-2 cursor-pointer text-sm text-muted-foreground">
-              <input type="checkbox" checked={isHidden} onChange={e => setIsHidden(e.target.checked)} className="rounded border-gray-300" />
-              {t("ghostingLabel")}
-            </label>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              {isRecurring ? (
-                <>
-                  <Label>{t("dayLabel")}</Label>
-                  <select className={selectClass} value={dayOfWeek} onChange={(e) => setDayOfWeek(Number(e.target.value))}>
-                    {(t.raw("days") as string[]).map((day, idx) => (
-                      <option key={idx} value={idx}>{day}</option>
-                    ))}
-                  </select>
-                </>
-              ) : (
-                <>
-                  <Label>{t("dateLabel")}</Label>
-                  <Input type="date" value={eventDate} onChange={e => setEventDate(e.target.value)} />
-                </>
-              )}
-            </div>
-            
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1.5">
-                <Label>{t("fromLabel")}</Label>
-                <Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{t("toLabel")}</Label>
-                <Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label>{t("locationLabel")}</Label>
-              <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t("locationPlaceholder")} />
-            </div>
-            <div className="space-y-1.5">
-              <Label>{t("lecturerLabel")}</Label>
-              <Input value={lecturer} onChange={(e) => setLecturer(e.target.value)} placeholder={t("lecturerPlaceholder")} />
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-between items-center border-t px-6 py-4 bg-muted/20">
-          <div>
-            {event && (
-              <Button variant="destructive" onClick={() => onDelete(event.id)} disabled={isSaving}>
-                {t("deleteBtn")}
-              </Button>
-            )}
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={onClose} disabled={isSaving}>{t("cancelBtn")}</Button>
-            <Button onClick={handleSave} disabled={isSaving || !title.trim() || (!isRecurring && !eventDate)}>
-              {isSaving ? t("savingBtn") : (collisionWarning ? t("forceSaveBtn") : t("saveBtn"))}
-            </Button>
-          </div>
-        </div>
-      </div>
+  const feld = (name: "start_time" | "end_time" | "event_date" | "gueltig_ab" | "gueltig_bis", label: string, required = false) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={`event-${name}`}>{label}</Label>
+      <Input
+        id={`event-${name}`}
+        type={name.endsWith("time") ? "time" : "date"}
+        required={required}
+        value={w[name] ?? ""}
+        onChange={(e) => setze({ [name]: e.target.value || null })}
+      />
     </div>
+  );
+  const text = (name: "location" | "lecturer", label: string) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={`event-${name}`}>{label}</Label>
+      <Input id={`event-${name}`} maxLength={200} value={w[name] ?? ""} onChange={(e) => setze({ [name]: e.target.value || null })} />
+    </div>
+  );
+
+  return (
+    <Dialog
+      title={event ? t("editTitle") : t("newTitle")}
+      onClose={onClose}
+      footer={
+        <>
+          {event && (
+            <Button type="button" variant="ghost" className="mr-auto text-destructive" disabled={busy} onClick={() => loeschen.mutate(event.id, { onSuccess: onClose })}>
+              {t("deleteBtn")}
+            </Button>
+          )}
+          <Button type="button" variant="outline" onClick={onClose} disabled={busy}>{t("cancelBtn")}</Button>
+          <Button type="submit" form="event-form" disabled={busy}>
+            {speichern.isPending ? t("savingBtn") : ueberschneidung ? t("forceSaveBtn") : t("saveBtn")}
+          </Button>
+        </>
+      }
+    >
+      <form id="event-form" onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="event-module">{t("moduleLabel")}</Label>
+          <ModuleSelect
+            id="event-module"
+            value={w.module_id}
+            // Der Modulname ist meist auch der Titel, Eigenes bleibt stehen
+            onChange={(module_id, name) => setze({ module_id, ...(w.title === "" && name && { title: name }) })}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="event-title">{t("titleLabel")}</Label>
+            <Input id="event-title" required maxLength={200} value={w.title} onChange={(e) => setze({ title: e.target.value })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="event-type">{t("typeLabel")}</Label>
+            <Select
+              id="event-type"
+              value={w.event_type}
+              onChange={(e) => {
+                const event_type = e.target.value as EventType;
+                setze({ event_type, ...(event_type === "EXAM" && { is_recurring: false }) });
+              }}
+            >
+              {EVENT_TYPES.map((typ) => <option key={typ} value={typ}>{t(`types.${typ}`)}</option>)}
+            </Select>
+          </div>
+        </div>
+
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={w.is_recurring} disabled={w.event_type === "EXAM"} onChange={(e) => setze({ is_recurring: e.target.checked })} />
+          {t("recurringLabel")}
+        </label>
+
+        {w.is_recurring ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="event-day">{t("dayLabel")}</Label>
+              <Select id="event-day" value={w.day_of_week ?? 0} onChange={(e) => setze({ day_of_week: Number(e.target.value) })}>
+                {(t.raw("days") as string[]).map((name, i) => <option key={name} value={i}>{name}</option>)}
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="event-interval">{t("intervalLabel")}</Label>
+              <Select
+                id="event-interval"
+                value={w.intervall_wochen}
+                onChange={(e) => setze({ intervall_wochen: Number(e.target.value), ...(e.target.value !== "1" && !w.gueltig_ab && { gueltig_ab: tag }) })}
+              >
+                {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{t("interval", { n })}</option>)}
+              </Select>
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="event-semester">{t("semesterLabel")}</Label>
+              <Select id="event-semester" value={w.semester ?? semester} onChange={(e) => setze({ semester: e.target.value })}>
+                {[-1, 0, 1, 2].map((n) => semesterPlus(semester, n)).map((code) => <option key={code} value={code}>{semesterLabel(code, locale)}</option>)}
+              </Select>
+              <p className="text-xs text-muted-foreground">{t("semesterHint")}</p>
+            </div>
+            {feld("gueltig_ab", t("validFrom"), w.intervall_wochen > 1)}
+            {feld("gueltig_bis", t("validUntil"))}
+          </div>
+        ) : (
+          feld("event_date", t("dateLabel"), true)
+        )}
+
+        <div className="grid grid-cols-2 gap-4">
+          {feld("start_time", t("fromLabel"), !!w.end_time)}
+          {feld("end_time", t("toLabel"))}
+          {text("location", t("locationLabel"))}
+          {text("lecturer", t("lecturerLabel"))}
+        </div>
+
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+          <input type="checkbox" checked={w.is_hidden} onChange={(e) => setze({ is_hidden: e.target.checked })} />
+          {t("hiddenLabel")}
+        </label>
+
+        {ueberschneidung && <Hinweis art="warnung">{t("collision", { title: ueberschneidung })}</Hinweis>}
+        {fehler && <Hinweis art="fehler">{fehler.message || t("saveError")}</Hinweis>}
+      </form>
+    </Dialog>
   );
 }
