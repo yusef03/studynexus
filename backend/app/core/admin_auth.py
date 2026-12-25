@@ -10,13 +10,12 @@ Admin session tokens are 15-minute UUIDs stored in Redis under
 providing a sudo-style re-authentication barrier for critical mutations.
 """
 import uuid
-import redis
+
 from fastapi import Depends, HTTPException, Header, status
-from app.config import settings
 from app.core.dependencies import get_current_user
+from app.core.speicher import redis_client as _redis
 from app.models.user import User
 
-_redis = redis.from_url(settings.REDIS_URL, decode_responses=True)
 _ADMIN_SESSION_TTL = 900  # 15 minutes
 
 

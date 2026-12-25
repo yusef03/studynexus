@@ -1,6 +1,6 @@
 import uuid
 from sqlalchemy import Column, String, Boolean, Date, DateTime, ForeignKey, Text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from app.database import Base
 
 
@@ -12,6 +12,8 @@ class ExamRegulation(Base):
     version = Column(String, nullable=False)
     gueltig_ab = Column(Date, nullable=True)
     ist_aktuell = Column(Boolean, nullable=False, default=False)
+    # Alle Regeln dieser PO als Daten, siehe app/schemas/regelwerk.py. NULL = Standardwerte.
+    regelwerk = Column(JSONB(none_as_null=True), nullable=True)
 
     # Sprint 5 Phase 1 (ADR-020): Soft delete
     is_archived = Column(Boolean, nullable=False, default=False)

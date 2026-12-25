@@ -4,7 +4,7 @@ Endpoints:
   GET    /admin/users             → Paginated user list (search, filter, ADR-022)
   GET    /admin/users/{id}        → Full user detail incl. study plan summary
   PATCH  /admin/users/{id}        → Toggle is_active/is_premium/is_verified, admin_notes
-  POST   /admin/users/{id}/reset-password → Generate new password, email user [Admin-Token]
+  POST   /admin/users/{id}/reset-password → Lock old password, email a code [Admin-Token]
   DELETE /admin/users/{id}        → Hard delete incl. cascade [Admin-Token + reason]
 
 All mutations are audit-logged (AuditLogger dependency, ADR-019).
@@ -12,7 +12,6 @@ DELETE and reset-password require a valid Admin-Session token (ADR-019).
 """
 import math
 import secrets
-import string
 from uuid import UUID
 from typing import Optional
 from datetime import datetime, timezone
@@ -24,14 +23,15 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
 from app.models.user_program import UserProgram
-from app.models.student_module import StudentModule, StudiengangStatus
-from app.models.module import Module
 from app.models.exam_regulation import ExamRegulation
 from app.models.program import Program
+from app.core import codes
 from app.core.admin_auth import get_admin_user, get_verified_admin
 from app.core.audit import AuditLogger, get_audit_logger
 from app.core.security import hash_password
-from app.services.email_service import send_verification_email, send_password_reset_email
+from app.services.konto import loesche_konto
+from app.services.study_context import lade_kontext
+from app.services.email_service import send_reset_code_email
 from app.schemas.admin.user import (
     AdminUserListItem,
     AdminUserListResponse,
@@ -67,43 +67,14 @@ def _get_program_info(user_id: UUID, db: Session) -> tuple[Optional[str], Option
 
 
 def _get_module_summary(user_id: UUID, db: Session) -> dict:
-    """Returns total_modules, passed_modules, erreichte_ects, gpa for a user."""
-    sms = db.query(StudentModule).filter(StudentModule.user_id == user_id).all()
-    if not sms:
-        return {"total_modules": 0, "passed_modules": 0, "erreichte_ects": 0, "gpa": None}
-
-    module_ids = [sm.module_id for sm in sms if sm.module_id]
-    modules_by_id: dict[UUID, Module] = {}
-    if module_ids:
-        for m in db.query(Module).filter(Module.id.in_(module_ids)).all():
-            modules_by_id[m.id] = m
-
-    total = len(sms)
-    passed = 0
-    ects = 0
-    gpa_num = 0.0
-    gpa_den = 0.0
-
-    for sm in sms:
-        if sm.status != StudiengangStatus.PASSED:
-            continue
-        passed += 1
-        module = modules_by_id.get(sm.module_id) if sm.module_id else None
-        sm_ects = module.ects if module else (sm.custom_ects or 0)
-        ects += sm_ects
-
-        if sm.note is not None and module:
-            ist_benotet = (
-                sm.custom_ist_benotet
-                if sm.custom_ist_benotet is not None
-                else module.ist_benotet
-            )
-            if ist_benotet and module.gewichtung > 0:
-                gpa_num += sm.note * sm_ects * module.gewichtung
-                gpa_den += sm_ects * module.gewichtung
-
-    gpa = round(gpa_num / gpa_den, 2) if gpa_den > 0 else None
-    return {"total_modules": total, "passed_modules": passed, "erreichte_ects": ects, "gpa": gpa}
+    """Gleiche Berechnung wie im Dashboard der Studierenden."""
+    k = lade_kontext(db, user_id)
+    return {
+        "total_modules": len(k.student_modules),
+        "passed_modules": k.auswertung.bestanden,
+        "erreichte_ects": k.auswertung.ects,
+        "gpa": k.auswertung.note,
+    }
 
 
 def _build_list_item(user: User, db: Session) -> AdminUserListItem:
@@ -258,13 +229,13 @@ def reset_password(
     db: Session = Depends(get_db),
     audit: AuditLogger = Depends(get_audit_logger),
 ):
-    """Generate a random 12-char password, set it, and email it to the user. [Admin-Token required]"""
+    """Sperrt das alte Passwort und schickt einen Code, mit dem die Person selbst ein neues festlegt."""
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
-    new_password = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(12))
-    user.hashed_password = hash_password(new_password)
+    user.hashed_password = hash_password(secrets.token_urlsafe(32))
+    user.token_version += 1
 
     audit.log(
         action="RESET_PASSWORD",
@@ -274,8 +245,8 @@ def reset_password(
     )
     db.commit()
 
-    background_tasks.add_task(send_password_reset_email, user.email, new_password)
-    return {"detail": "Password reset. New password sent to user's email.", "new_password": new_password}
+    background_tasks.add_task(send_reset_code_email, user.email, codes.erzeuge("passwort", user.email))
+    return {"detail": "Password reset. The user received a code to choose a new one."}
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -312,11 +283,6 @@ def delete_user(
         reason=reason,
     )
 
-    # Delete cascaded data that has no DB-level ON DELETE CASCADE
-    db.query(StudentModule).filter(StudentModule.user_id == user_id).delete(synchronize_session=False)
-    db.query(UserProgram).filter(UserProgram.user_id == user_id).delete(synchronize_session=False)
-    # Tasks + Events have ON DELETE CASCADE on the FK, but we flush audit first
-    db.flush()
-    db.delete(user)
+    loesche_konto(db, user)
     db.commit()
     return None

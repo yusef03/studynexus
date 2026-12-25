@@ -1,0 +1,125 @@
+{
+  "email_domains": ["stud.hs-hannover.de"],
+  "importformat": "HSH",
+  "hochschule": {
+    "2026W": {
+      "beitrag": [
+        {"name": "Verwaltungskostenbeitrag", "betrag": "75.00"},
+        {"name": "Studentenschaft", "betrag": "28.00"},
+        {"name": "Studentenwerk", "betrag": "130.00"},
+        {"name": "Deutschlandticket", "betrag": "226.80"}
+      ],
+      "quelle": "https://www.hs-hannover.de/ueber-uns/organisation/akademische-angelegenheiten/studierende/semesterbeitrag-und-rueckmeldung"
+    },
+    "2027S": {
+      "termine": [
+        {
+          "art": "RUECKMELDUNG",
+          "von": "2027-01-01",
+          "bis": "2027-01-30",
+          "name": {"de": "Rückmeldung zum Sommersemester 2027", "en": "Re-registration for summer semester 2027"}
+        }
+      ],
+      "beitrag": [
+        {"name": "Verwaltungskostenbeitrag", "betrag": "75.00"},
+        {"name": "Studentenschaft", "betrag": "28.00"},
+        {"name": "Studentenwerk", "betrag": "155.00"},
+        {"name": "Deutschlandticket", "betrag": "226.80"}
+      ],
+      "quelle": "https://www.hs-hannover.de/ueber-uns/organisation/akademische-angelegenheiten/studierende/semesterbeitrag-und-rueckmeldung"
+    },
+    "2027W": {
+      "termine": [
+        {
+          "art": "RUECKMELDUNG",
+          "von": "2027-06-15",
+          "bis": "2027-07-15",
+          "name": {"de": "Rückmeldung zum Wintersemester 2027/28", "en": "Re-registration for winter semester 2027/28"}
+        }
+      ],
+      "quelle": "https://www.hs-hannover.de/ueber-uns/organisation/akademische-angelegenheiten/studierende/semesterbeitrag-und-rueckmeldung"
+    }
+  },
+  "studiengaenge": {
+    "Angewandte Informatik": {
+      "2026W": {
+        "vorlesungszeit": {"von": "2026-09-28", "bis": "2027-01-08"},
+        "unterbrechungen": [{"von": "2026-12-19", "bis": "2027-01-03", "name": {"de": "Weihnachtspause", "en": "Christmas break"}}],
+        "termine": [
+          {
+            "art": "ANMELDUNG",
+            "von": "2026-09-07",
+            "bis": "2026-09-14",
+            "name": {"de": "Prüfungsanmeldung Zeitraum A", "en": "Exam registration period A"}
+          },
+          {
+            "art": "ABMELDUNG",
+            "von": "2026-09-16",
+            "bis": "2026-09-16",
+            "name": {"de": "Letzte Abmeldung Zeitraum A", "en": "Last day to withdraw, period A"}
+          },
+          {"art": "PRUEFUNGEN", "von": "2026-09-18", "bis": "2026-09-25", "name": {"de": "Prüfungszeitraum A", "en": "Exam period A"}},
+          {
+            "art": "ANMELDUNG",
+            "von": "2026-11-30",
+            "bis": "2026-12-13",
+            "name": {"de": "Prüfungsanmeldung Zeitraum B", "en": "Exam registration period B"}
+          },
+          {
+            "art": "ABMELDUNG",
+            "von": "2027-01-08",
+            "bis": "2027-01-08",
+            "name": {"de": "Letzte Abmeldung Zeitraum B", "en": "Last day to withdraw, period B"}
+          },
+          {"art": "PRUEFUNGEN", "von": "2027-01-11", "bis": "2027-01-29", "name": {"de": "Prüfungszeitraum B", "en": "Exam period B"}},
+          {
+            "art": "SONSTIGES",
+            "von": "2027-01-29",
+            "bis": "2027-01-29",
+            "name": {"de": "Postermesse der studentischen Projekte", "en": "Student project poster fair"}
+          }
+        ],
+        "vorlaeufig": true,
+        "quelle": "https://f4.hs-hannover.de/service/formulare-und-informationen/abteilung-informatik/termine"
+      },
+      "2027S": {
+        "vorlesungszeit": {"von": "2027-03-08", "bis": "2027-06-18"},
+        "unterbrechungen": [
+          {"von": "2027-03-25", "bis": "2027-03-30", "name": {"de": "Osterpause", "en": "Easter break"}},
+          {"von": "2027-05-15", "bis": "2027-05-18", "name": {"de": "Pfingstpause", "en": "Whitsun break"}}
+        ],
+        "termine": [
+          {
+            "art": "ANMELDUNG",
+            "von": "2027-02-08",
+            "bis": "2027-02-19",
+            "name": {"de": "Prüfungsanmeldung Zeitraum A", "en": "Exam registration period A"}
+          },
+          {
+            "art": "ABMELDUNG",
+            "von": "2027-02-24",
+            "bis": "2027-02-24",
+            "name": {"de": "Letzte Abmeldung Zeitraum A", "en": "Last day to withdraw, period A"}
+          },
+          {"art": "PRUEFUNGEN", "von": "2027-03-01", "bis": "2027-03-07", "name": {"de": "Prüfungszeitraum A", "en": "Exam period A"}},
+          {
+            "art": "ANMELDUNG",
+            "von": "2027-05-05",
+            "bis": "2027-05-14",
+            "name": {"de": "Prüfungsanmeldung Zeitraum B", "en": "Exam registration period B"}
+          },
+          {
+            "art": "ABMELDUNG",
+            "von": "2027-06-18",
+            "bis": "2027-06-18",
+            "name": {"de": "Letzte Abmeldung Zeitraum B", "en": "Last day to withdraw, period B"}
+          },
+          {"art": "PRUEFUNGEN", "von": "2027-06-21", "bis": "2027-07-09", "name": {"de": "Prüfungszeitraum B", "en": "Exam period B"}},
+          {"art": "SONSTIGES", "von": "2027-07-08", "bis": "2027-07-08", "name": {"de": "Projekt-Expo", "en": "Project expo"}}
+        ],
+        "vorlaeufig": true,
+        "quelle": "https://f4.hs-hannover.de/service/formulare-und-informationen/abteilung-informatik/termine"
+      }
+    }
+  }
+}

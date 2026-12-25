@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Boolean, DateTime, Text
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from app.database import Base
@@ -18,8 +18,8 @@ class User(Base):
     is_premium = Column(Boolean, default=False, nullable=False)
     is_admin = Column(Boolean, default=False, nullable=False)
     is_verified = Column(Boolean, default=False, nullable=False)
-    verification_code = Column(String, nullable=True)
-    verification_expires_at = Column(DateTime(timezone=True), nullable=True)
+    # Steht in jeder Sitzung. Hochzählen beendet alle Sitzungen dieser Person.
+    token_version = Column(Integer, default=0, server_default="0", nullable=False)
     preferred_language = Column(String(2), default="de", nullable=False)
 
     # Profile fields

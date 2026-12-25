@@ -16,6 +16,8 @@ def _make_university(**kwargs):
     u.stadt = "Hannover"
     u.bundesland = "Niedersachsen"
     u.typ = "FH"
+    u.email_domains = ["stud.hs-hannover.de"]
+    u.importformat = None
     for k, v in kwargs.items():
         setattr(u, k, v)
     return u

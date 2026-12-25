@@ -1,7 +1,7 @@
 import uuid
 import enum
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Boolean, Integer, ForeignKey, DateTime, Time
+from sqlalchemy import Column, String, Boolean, Integer, ForeignKey, DateTime, Time, Date
 from sqlalchemy.dialects.postgresql import UUID, ENUM as PG_ENUM
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
@@ -30,10 +30,15 @@ class Event(Base):
 
     title = Column(String(255), nullable=False)
     event_type = Column(event_type_enum, nullable=False, default=EventType.CUSTOM_STUDY)
-    semester_tag = Column(String(50), nullable=True) # e.g. "WiSe2425"
+    # Semestercode. Wöchentliche Termine gelten in der Vorlesungszeit dieses Semesters
+    semester = Column(String(5), nullable=False)
     is_recurring = Column(Boolean, nullable=False, default=False)
     day_of_week = Column(Integer, nullable=True) # 0-6
-    event_date = Column(DateTime(timezone=True), nullable=True) # For block seminars or exams
+    event_date = Column(Date, nullable=True)  # nur bei Einzelterminen
+    # Rhythmus wöchentlicher Termine: 1 = jede Woche, 2 = alle zwei Wochen ab gueltig_ab
+    intervall_wochen = Column(Integer, nullable=False, default=1, server_default="1")
+    gueltig_ab = Column(Date, nullable=True)
+    gueltig_bis = Column(Date, nullable=True)
     start_time = Column(Time, nullable=True)
     end_time = Column(Time, nullable=True)
     location = Column(String(255), nullable=True)

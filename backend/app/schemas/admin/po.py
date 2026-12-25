@@ -1,11 +1,28 @@
 """Admin PO (Prüfungsordnung) schemas (Sprint 5 Phase 3)."""
 from uuid import UUID
 from datetime import date, datetime
-from typing import Optional, List
-from pydantic import BaseModel, field_validator
+from typing import Annotated, Optional, List
+from pydantic import AfterValidator, BaseModel, StringConstraints, field_validator
 
 from app.models.module import ModulTyp
 from app.models.module_prerequisite import PrerequisiteType
+from app.importers import FORMATE
+from app.schemas.regelwerk import Regelwerk
+from app.schemas.semesterkalender import Semesterdaten
+
+
+def _bekanntes_format(wert: str) -> str:
+    if wert not in FORMATE:
+        raise ValueError(f"Unbekanntes Importformat. Möglich: {', '.join(FORMATE)}")
+    return wert
+
+
+# Genau so, wie sie hinter dem @ stehen. Unterdomains gelten nicht automatisch mit.
+Domain = Annotated[str, StringConstraints(
+    strip_whitespace=True, to_lower=True, max_length=253, pattern=r"^([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$",
+)]
+Domains = List[Domain]
+Importformat = Annotated[str, AfterValidator(_bekanntes_format)]
 
 
 # ── Archive / Restore ──────────────────────────────────────────────────────────
@@ -22,6 +39,8 @@ class AdminUniversityCreate(BaseModel):
     stadt: str
     bundesland: str
     typ: str  # "FH" or "Uni"
+    email_domains: Domains = []
+    importformat: Optional[Importformat] = None
 
 
 class AdminUniversityPatch(BaseModel):
@@ -30,6 +49,8 @@ class AdminUniversityPatch(BaseModel):
     stadt: Optional[str] = None
     bundesland: Optional[str] = None
     typ: Optional[str] = None
+    email_domains: Optional[Domains] = None
+    importformat: Optional[Importformat] = None
 
 
 class AdminUniversityResponse(BaseModel):
@@ -39,12 +60,24 @@ class AdminUniversityResponse(BaseModel):
     stadt: str
     bundesland: str
     typ: str
+    email_domains: List[str]
+    importformat: Optional[str]
 
     model_config = {"from_attributes": True}
 
 
 class AdminUniversityDetailResponse(AdminUniversityResponse):
     faculties: List["AdminFacultyResponse"] = []
+
+
+# ── Semesterkalender ───────────────────────────────────────────────────────────
+
+class AdminSemesterkalender(BaseModel):
+    semester: str
+    program_id: Optional[UUID]
+    daten: Semesterdaten
+
+    model_config = {"from_attributes": True}
 
 
 # ── Faculty ────────────────────────────────────────────────────────────────────
@@ -112,12 +145,14 @@ class AdminExamRegCreate(BaseModel):
     version: str
     gueltig_ab: Optional[date] = None
     ist_aktuell: bool = False
+    regelwerk: Optional[Regelwerk] = None
 
 
 class AdminExamRegPatch(BaseModel):
     version: Optional[str] = None
     gueltig_ab: Optional[date] = None
     ist_aktuell: Optional[bool] = None
+    regelwerk: Optional[Regelwerk] = None
 
 
 class AdminExamRegResponse(BaseModel):
@@ -135,6 +170,7 @@ class AdminExamRegResponse(BaseModel):
 
 class AdminExamRegDetailResponse(AdminExamRegResponse):
     module_count: int = 0
+    regelwerk: Optional[Regelwerk] = None
 
 
 # ── Module ─────────────────────────────────────────────────────────────────────

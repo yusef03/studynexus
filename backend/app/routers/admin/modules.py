@@ -42,7 +42,7 @@ def import_modules_json(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="ExamRegulation not found")
 
     if len(payload.modules) > 500:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Maximum 500 modules per import")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Maximum 500 modules per import")
 
     existing_kuerzel: set = {
         row[0] for row in
@@ -104,7 +104,7 @@ def import_modules_json(
 
 
 @router.post("/import/pdf", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def import_modules_pdf():
+def import_modules_pdf(admin: User = Depends(get_admin_user)):
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
         detail="PDF import not yet implemented",

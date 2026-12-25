@@ -13,6 +13,7 @@ from app.models.program import Program
 from app.models.user import User
 from app.core.admin_auth import get_admin_user, get_verified_admin
 from app.core.audit import AuditLogger, get_audit_logger
+from app.schemas.regelwerk import Regelwerk
 from app.schemas.admin.po import (
     AdminExamRegCreate,
     AdminExamRegPatch,
@@ -22,6 +23,18 @@ from app.schemas.admin.po import (
 )
 
 router = APIRouter(prefix="/exam-regulations", tags=["admin-exam-regulations"])
+
+
+def _pruefe_kuerzel(db: Session, er: ExamRegulation, regelwerk: Regelwerk) -> None:
+    """Ein vertipptes Modulkürzel soll beim Speichern auffallen, nicht erst beim Studierenden."""
+    genutzt = {s.modul for s in regelwerk.sammelmodule} | {k for m in regelwerk.meilensteine for k in m.module}
+    genutzt |= set(regelwerk.planung.jedes_semester)
+    bekannt = {k for (k,) in db.query(Module.kuerzel).filter(Module.exam_regulation_id == er.id).all()}
+    if genutzt - bekannt:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"Unbekannte Modulkürzel im Regelwerk: {', '.join(sorted(genutzt - bekannt))}",
+        )
 
 
 @router.get("", response_model=List[AdminExamRegResponse])
@@ -76,6 +89,7 @@ def get_exam_regulation(
     return AdminExamRegDetailResponse(
         **AdminExamRegResponse.model_validate(er).model_dump(),
         module_count=module_count,
+        regelwerk=er.regelwerk,
     )
 
 
@@ -90,6 +104,9 @@ def patch_exam_regulation(
     er = db.get(ExamRegulation, er_id)
     if not er:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="ExamRegulation not found")
+
+    if payload.regelwerk:
+        _pruefe_kuerzel(db, er, payload.regelwerk)
 
     old_snap = {"version": er.version, "ist_aktuell": er.ist_aktuell}
     for field, value in payload.model_dump(exclude_none=True).items():

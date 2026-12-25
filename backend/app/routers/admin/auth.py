@@ -19,6 +19,7 @@ from app.core.admin_auth import (
     create_admin_session_token,
     revoke_admin_session_token,
 )
+from app.core.begrenzung import pruefe, zaehle
 from app.core.security import verify_password
 
 router = APIRouter(prefix="/auth", tags=["admin-auth"])
@@ -47,7 +48,10 @@ def create_session(
     admin: User = Depends(get_admin_user),
 ):
     """Re-authenticate as admin. Returns a short-lived session token for destructive operations."""
+    name = f"admin:{admin.id}"
+    pruefe(name, 5)
     if not verify_password(payload.password, admin.hashed_password):
+        zaehle(name)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect password")
     token = create_admin_session_token(str(admin.id))
     return AdminSessionResponse(admin_token=token)

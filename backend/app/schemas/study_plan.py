@@ -1,11 +1,13 @@
 from uuid import UUID
-from datetime import date, datetime
-from typing import Optional, List
-from pydantic import BaseModel, field_validator, model_validator
+from datetime import date, datetime, time
+from typing import Annotated, Optional, List
+from pydantic import BaseModel, Field, StringConstraints, model_validator
+from app.core.semester import SemesterCode
 from app.models.module import ModulTyp
 from app.models.student_module import StudiengangStatus
+from app.schemas.regelwerk import LocalText, Regelwerk
 
-_VALID_NOTES = {1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7, 4.0, 5.0}
+Kurz = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
 # ── University ────────────────────────────────────────────────────────────────
@@ -17,6 +19,8 @@ class UniversityResponse(BaseModel):
     stadt: str
     bundesland: str
     typ: str
+    email_domains: List[str] = []
+    importformat: Optional[str] = None
 
     model_config = {"from_attributes": True}
 
@@ -71,7 +75,7 @@ class ModuleResponse(BaseModel):
     max_versuche: int
     gewichtung: float
     has_prerequisites: bool
-    # Sprint 4 Phase 1 (ADR-018): PX / EA / R / BAA+Ko — NULL for non-BIN or unset
+    # Kürzel, Bezeichnung steht in Regelwerk.pruefungsarten
     pruefungsart: Optional[str] = None
     # Sprint 4 Phase 1: Semesterwochenstunden — NULL for project/thesis modules
     sws: Optional[int] = None
@@ -88,7 +92,9 @@ class ModulesBySemester(BaseModel):
 
 class SelectProgramRequest(BaseModel):
     exam_regulation_id: UUID
-    start_semester: str
+    start_semester: SemesterCode
+    # Eigenes Tempo, None = Vorgabe aus dem Regelwerk
+    ects_pro_semester: Optional[int] = Field(default=None, ge=1, le=60)
 
 
 class UserProgramResponse(BaseModel):
@@ -96,9 +102,15 @@ class UserProgramResponse(BaseModel):
     user_id: UUID
     exam_regulation_id: UUID
     start_semester: str
+    ects_pro_semester: Optional[int]
+    aktuelles_semester: str
+    fachsemester: int
     created_at: datetime
     exam_regulation: ExamRegulationResponse
     program: ProgramResponse
+    regelwerk: Regelwerk
+    # False = für diese PO sind noch keine Regeln hinterlegt, es gelten Standardwerte
+    regelwerk_hinterlegt: bool
 
     model_config = {"from_attributes": True}
 
@@ -115,14 +127,37 @@ class StudentModuleResponse(BaseModel):
     note: Optional[float]
     versuch_nummer: int
     anmelde_datum: Optional[datetime]
-    pruefungs_datum: Optional[datetime]
+    pruefungs_datum: Optional[date]
+    pruefung_von: Optional[time]
+    pruefung_bis: Optional[time]
+    pruefung_ort: Optional[str]
+    pruefer: Optional[str]
+    # Eigene Festlegung; None = der Planer findet den Platz
     semester: Optional[str]
-    # StudyPlanBoard-exclusive field. NULL = auto-position via semester_empfehlung.
-    plan_semester: Optional[str]
+    fehlversuch_semester: Optional[str]
     # NULL for catalogue modules (use module.ist_benotet). Set for custom ERGAENZEND modules.
     custom_ist_benotet: Optional[bool]
-    # Sprint 4 Phase 5: parent PFLICHT module for custom ERGAENZEND sub-modules (BIN-209 GPA fix).
+    # Sammelmodul, zu dem dieses eigene Fach gehört
     parent_module_id: Optional[UUID] = None
+    kategorie: Optional[str] = None
+    # Eigene Wahl; None = automatisch
+    zaehlt: Optional[bool] = None
+    fehlversuche: int = 0
+    max_versuche: int
+    # ── Berechnet, None bei Antworten auf Änderungen ──
+    zaehlt_fuer_abschluss: Optional[bool] = None
+    endgueltig_nicht_bestanden: bool = False
+    # Status und Note ergeben sich aus den Fächern und sind nicht direkt änderbar
+    ist_abgeleitet: bool = False
+    faecher_bestanden: Optional[int] = None
+    faecher_noetig: Optional[int] = None
+    fehlende_kategorien: List[str] = []
+    # Notenverbesserung ist nach der PO noch möglich
+    verbesserung_moeglich: bool = False
+    # Aus dem Studienverlauf, siehe services/planung.py
+    geplant_fuer: Optional[str] = None
+    hinweise: List[str] = []
+    wiederholen_bis: Optional[str] = None
     # Sprint 4 Phase 5: True if all prerequisites for this module are met. None on mutations.
     prerequisites_met: Optional[bool] = None
     module: Optional[ModuleResponse]
@@ -131,16 +166,21 @@ class StudentModuleResponse(BaseModel):
 
 
 class StudentModulesBySemester(BaseModel):
+    # None = noch ohne Platz im Studienverlauf
     semester: Optional[str]
+    fachsemester: Optional[int]
     modules: List[StudentModuleResponse]
 
 
 class AddModuleRequest(BaseModel):
     module_id: Optional[UUID] = None
-    custom_name: Optional[str] = None
-    custom_ects: Optional[int] = None
+    custom_name: Optional[Kurz] = None
+    custom_ects: Optional[int] = Field(default=None, ge=1, le=60)
     custom_ist_benotet: Optional[bool] = None
-    semester: Optional[str] = None
+    # Sammelmodul und Kategorie für eigene Fächer
+    parent_module_id: Optional[UUID] = None
+    kategorie: Optional[str] = None
+    semester: Optional[SemesterCode] = None
 
     @model_validator(mode="after")
     def check_either_module_or_custom(self) -> "AddModuleRequest":
@@ -158,40 +198,86 @@ class UpdateModuleRequest(BaseModel):
     status: Optional[StudiengangStatus] = None
     note: Optional[float] = None
     anmelde_datum: Optional[datetime] = None
-    pruefungs_datum: Optional[datetime] = None
-    semester: Optional[str] = None
-    # Planning field — written exclusively by StudyPlanBoard (/study-plan)
-    plan_semester: Optional[str] = None
+    pruefungs_datum: Optional[date] = None
+    pruefung_von: Optional[time] = None
+    pruefung_bis: Optional[time] = None
+    pruefung_ort: Optional[Kurz] = None
+    pruefer: Optional[Kurz] = None
+    # None = automatisch planen
+    semester: Optional[SemesterCode] = None
+    fehlversuch_semester: Optional[SemesterCode] = None
     # Grading flag for custom ERGAENZEND modules (no catalogue entry to inherit from)
     custom_ist_benotet: Optional[bool] = None
+    kategorie: Optional[str] = None
+    # Setzt die Zahl der Fehlversuche direkt, auch zum Korrigieren
+    fehlversuche: Optional[int] = Field(default=None, ge=0)
+    zaehlt: Optional[bool] = None
 
-    @field_validator("note")
-    @classmethod
-    def note_must_be_official(cls, v: Optional[float]) -> Optional[float]:
-        if v is not None and round(v, 1) not in _VALID_NOTES:
-            raise ValueError(
-                f"Ungültige Note {v}. Zulässig: 1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7, 4.0, 5.0"
-            )
-        return v
+
+# ── Studienverlauf ────────────────────────────────────────────────────────────
+
+class PlanEintrag(BaseModel):
+    # None = noch nicht gewähltes Wahlpflichtmodul
+    student_module_id: Optional[UUID]
+    name: Optional[str]
+    kuerzel: Optional[str]
+    ects: int
+    status: StudiengangStatus
+    note: Optional[float]
+    versuch_nummer: int
+    modul_typ: Optional[ModulTyp]
+    semester_empfehlung: Optional[int]
+    pruefungs_datum: Optional[date]
+    # Platz kommt vom Planer, nicht von der Person
+    automatisch: bool
+    offene_wahl: bool
+    verschiebbar: bool
+    hinweise: List[str]
+    wiederholen_bis: Optional[str]
+
+
+class PlanSemester(BaseModel):
+    semester: str
+    fachsemester: int
+    ects: int
+    eintraege: List[PlanEintrag]
+
+
+class PlanResponse(BaseModel):
+    aktuelles_semester: str
+    start_semester: str
+    ects_pro_semester: int
+    regelstudienzeit: int
+    abschluss_semester: Optional[str]
+    abschluss_fachsemester: Optional[int]
+    semester: List[PlanSemester]
+    ohne_platz: List[PlanEintrag]
 
 
 # ── Stats ─────────────────────────────────────────────────────────────────────
 
+class MeilensteinResponse(BaseModel):
+    key: str
+    name: LocalText
+    art: str
+    erfuellt: bool
+    semester: List[int]
+    module: List[str]
+    mindest_ects: Optional[int]
+
+
 class StatsResponse(BaseModel):
+    # Gesamtnote so gekürzt, wie es die PO vorschreibt
     gpa: Optional[float]
+    gpa_genau: Optional[float] = None
+    praedikat: Optional[LocalText] = None
+    auszeichnung: bool = False
     erreichte_ects: int
+    # Bestanden, zählt aber nicht für den Abschluss
+    zusatz_ects: int = 0
     gesamt_ects: int
     fortschritt_prozent: float
     bestandene_module: int
     nicht_bestandene_module: int
     offene_module: int
-    # Sprint 4 Phase 2 — BIN PO §6 milestone stats.
-    # All fields are None for programs without semester_empfehlung-based PFLICHT structure.
-    sem1_complete: Optional[bool] = None
-    sem2_complete: Optional[bool] = None
-    vorpruefung_bestanden: Optional[bool] = None
-    sem4_zugaenglich: Optional[bool] = None
-    sem5_zugaenglich: Optional[bool] = None
-    sem6_zugaenglich: Optional[bool] = None
-    ba_zulassung_eligible: Optional[bool] = None
-    ects_fuer_ba: Optional[int] = None
+    meilensteine: List[MeilensteinResponse] = []

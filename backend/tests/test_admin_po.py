@@ -44,6 +44,8 @@ def _make_uni():
     uni.stadt = "Hannover"
     uni.bundesland = "Niedersachsen"
     uni.typ = "FH"
+    uni.email_domains = ["stud.hs-hannover.de"]
+    uni.importformat = None
     uni.created_at = _DT
     uni.updated_at = _DT
     return uni
@@ -81,6 +83,7 @@ def _make_er(is_archived=False):
     er.ist_aktuell = True
     er.gueltig_ab = date(2026, 9, 1)
     er.gueltig_bis = None
+    er.regelwerk = None
     er.is_archived = is_archived
     er.archived_at = _DT if is_archived else None
     er.archive_reason = "Test" if is_archived else None
