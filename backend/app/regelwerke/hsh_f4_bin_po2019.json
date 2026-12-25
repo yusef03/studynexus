@@ -1,0 +1,73 @@
+{
+  "bewertung": {
+    "noten": [1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7, 4.0, 5.0],
+    "bestanden_bis": 4.0,
+    "gewichtung": "GEWICHT",
+    "nachkommastellen": 1,
+    "rundung": "ABSCHNEIDEN",
+    "praedikate": [
+      {"bis": 1.5, "name": {"de": "Sehr gut", "en": "Very good"}},
+      {"bis": 2.5, "name": {"de": "Gut", "en": "Good"}},
+      {"bis": 3.5, "name": {"de": "Befriedigend", "en": "Satisfactory"}},
+      {"bis": 4.0, "name": {"de": "Ausreichend", "en": "Sufficient"}},
+      {"bis": 5.0, "name": {"de": "Nicht ausreichend", "en": "Fail"}}
+    ],
+    "auszeichnung_bis": 1.2
+  },
+  "versuche": {
+    "standard": 3,
+    "ergaenzungspruefungen_max": 1,
+    "wiederholungsfrist_monate": 13,
+    "wiederholungsfrist_wahlpflicht": false,
+    "verbesserungen_max": 2,
+    "verbesserung_bis_semester": 7
+  },
+  "wahlpflicht": {"anzahl": 2},
+  "sammelmodule": [
+    {
+      "modul": "BIN-209",
+      "anzahl": 3,
+      "ects_pro_fach": 2,
+      "kategorien": [
+        {"key": "BWL", "name": {"de": "BWL-Fach", "en": "Business subject"}, "mindestens": 1}
+      ],
+      "vorschlaege": [
+        {"name": "Unternehmerisches Planspiel", "ects": 2, "kategorie": "BWL"},
+        {"name": "Soft Skills", "ects": 2},
+        {"name": "Soft Skills 2", "ects": 2},
+        {"name": "Wirtschaftsrechtliche Grundlagen in der IT", "ects": 2}
+      ]
+    }
+  ],
+  "zusatzmodule_zaehlen": false,
+  "meilensteine": [
+    {"key": "vorpruefung", "name": {"de": "Vorprüfung (1. Abschnitt)", "en": "Intermediate exam (1st stage)"}, "art": "BESTANDEN", "semester": [1, 2, 3]},
+    {"key": "sem4", "name": {"de": "Prüfungen Semester 4", "en": "Exams semester 4"}, "art": "ZULASSUNG", "module": ["BIN-200", "BIN-201", "BIN-202", "BIN-203", "BIN-204"]},
+    {"key": "sem5", "name": {"de": "Prüfungen Semester 5", "en": "Exams semester 5"}, "art": "ZULASSUNG", "module": ["BIN-205", "BIN-207"]},
+    {"key": "praxisprojekt1", "name": {"de": "Praxisprojekt 1", "en": "Practical project 1"}, "art": "ZULASSUNG", "module": ["BIN-206"]},
+    {"key": "sem6", "name": {"de": "Prüfungen Semester 6", "en": "Exams semester 6"}, "art": "ZULASSUNG", "module": ["BIN-208"]},
+    {"key": "bachelorarbeit", "name": {"de": "Bachelorarbeit", "en": "Bachelor thesis"}, "art": "ZULASSUNG", "module": ["BIN-210"]}
+  ],
+  "pruefungsarten": [
+    {"kuerzel": "PX", "name": {"de": "Klausur / mdl. Prüfung", "en": "Written / oral exam"}},
+    {"kuerzel": "EA", "name": {"de": "Experimentelle Arbeit", "en": "Experimental work"}},
+    {"kuerzel": "R", "name": {"de": "Referat", "en": "Presentation"}},
+    {"kuerzel": "BAA+Ko", "name": {"de": "Bachelorarbeit + Kolloquium", "en": "Bachelor thesis + colloquium"}}
+  ],
+  "semesterbeginn": {"winter_monat": 9, "sommer_monat": 3},
+  "planung": {
+    "ects_pro_semester": 34,
+    "studienbeginn": "WINTER",
+    "jedes_semester": ["BIN-209", "BIN-210"],
+    "wiederholung_jedes_semester": true
+  },
+  "hinweise": [
+    {"de": "Ergänzende Fächer können jederzeit im Studium abgelegt werden (§ 6 Abs. 1 PO BIN).", "en": "Supplementary subjects can be taken at any time (§ 6 (1) PO BIN)."},
+    {"de": "Die 13-Monats-Frist für Wiederholungen gilt nicht für Wahlpflichtleistungen (§ 7 Abs. 7 PO BIN).", "en": "The 13-month retake deadline does not apply to electives (§ 7 (7) PO BIN)."},
+    {"de": "Eine Notenverbesserung ist nur auf Antrag möglich, wenn die Prüfung im ersten Versuch bestanden wurde (§ 7 Abs. 10 PO BIN).", "en": "Grade improvement requires an application and a first-attempt pass (§ 7 (10) PO BIN)."},
+    {"de": "Die Bachelorarbeit kann nur einmal wiederholt werden (§ 23 ATPO).", "en": "The bachelor thesis can be repeated only once (§ 23 ATPO)."}
+  ],
+  "quellen": [
+    {"name": "PO BIN 2019 (Verkündungsblatt 04/2019) und ATPO-FIV 2025 (Verkündungsblatt 07/2025)", "url": "https://f4.hs-hannover.de/studium/bachelor-studiengaenge/angewandte-informatik-bin"}
+  ]
+}

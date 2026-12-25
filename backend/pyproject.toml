@@ -1,7 +1,15 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-asyncio_mode = "auto"
 
 [tool.coverage.run]
 source = ["app"]
 omit = ["tests/*", "alembic/*"]
+
+# Baut Fehler in den Rechenkern ein und prüft, ob die Tests sie finden: mutmut run
+[tool.mutmut]
+source_paths = ["app"]
+only_mutate = ["app/services/study_rules.py", "app/services/planung.py"]
+pytest_add_cli_args_test_selection = [
+    "tests/test_regelwerk.py", "tests/test_grenzfaelle.py", "tests/test_eigenschaften.py", "tests/test_planung.py", "tests/test_studienverlauf.py",
+]
+also_copy = ["alembic", "alembic.ini", "tests"]

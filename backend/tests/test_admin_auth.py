@@ -57,7 +57,7 @@ def test_non_admin_gets_403_on_admin_me(mock_db):
 def test_unauthenticated_gets_401_on_admin_me():
     with TestClient(app) as c:
         resp = c.get("/api/v1/admin/auth/me")
-    assert resp.status_code == 403  # HTTPBearer returns 403 when no credentials
+    assert resp.status_code == 401
 
 
 # ── Admin Me ───────────────────────────────────────────────────────────────────

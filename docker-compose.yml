@@ -1,59 +1,61 @@
-version: "3.9"
+# Entwicklungsumgebung. Alle Ports sind nur auf diesem Rechner erreichbar,
+# Datenbank und Redis gar nicht von außen. Zum Testen auf dem Handy lässt sich
+# nur die Oberfläche ins WLAN öffnen, siehe FRONTEND_BIND in .env.example.
 
 services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
       target: dev
     ports:
-      - "3000:3000"
+      - "${FRONTEND_BIND:-127.0.0.1}:${FRONTEND_PORT:-3000}:3000"
     volumes:
       - ./frontend:/app
       - /app/node_modules
       - /app/.next
     environment:
-      NODE_ENV: development
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
       BACKEND_API_URL: http://backend:8000/api/v1
-      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
-      NEXTAUTH_URL: ${NEXTAUTH_URL}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      APP_URL: http://localhost:${FRONTEND_PORT:-3000}
+      DEV_ORIGINS: ${DEV_ORIGINS:-}
     depends_on:
-      - backend
-    networks:
-      - studynexus-network
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
+      target: dev
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./backend:/app
     environment:
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: ${REDIS_URL}
       SECRET_KEY: ${SECRET_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      LLM_API_KEY: ${LLM_API_KEY}
-      RESEND_API_KEY: ${RESEND_API_KEY}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-StudyNexus <onboarding@resend.dev>}
       ENVIRONMENT: development
-      ALLOWED_ORIGINS: '["http://localhost:3000"]'
+      ALLOWED_ORIGINS: '["http://localhost:${FRONTEND_PORT:-3000}"]'
+      # Das Backend ist nur für das Frontend erreichbar, dessen Angabe zur Adresse gilt
+      FORWARDED_ALLOW_IPS: "*"
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
-    networks:
-      - studynexus-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     restart: unless-stopped
 
   db:
     image: postgres:16-alpine
-    ports:
-      - "5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -65,14 +67,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-    networks:
-      - studynexus-network
     restart: unless-stopped
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
     command: redis-server --appendonly yes
     volumes:
       - redis_data:/data
@@ -81,24 +79,17 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-    networks:
-      - studynexus-network
     restart: unless-stopped
 
+  # Datenbank im Browser ansehen: docker compose --profile werkzeuge up
   adminer:
     image: adminer
-    restart: unless-stopped
+    profiles: ["werkzeuge"]
     ports:
-      - "8080:8080"
-    networks:
-      - studynexus-network
+      - "127.0.0.1:8080:8080"
     depends_on:
       - db
 
 volumes:
   postgres_data:
   redis_data:
-
-networks:
-  studynexus-network:
-    driver: bridge

@@ -1,0 +1,8 @@
+-r requirements.txt
+httpx==0.29.0
+fakeredis==2.42.0
+pytest==9.2.0
+pytest-cov==7.1.0
+hypothesis==6.177.3
+mutmut==3.10.0
+pip-audit

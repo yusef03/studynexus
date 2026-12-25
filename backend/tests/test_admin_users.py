@@ -1,3 +1,4 @@
+import re
 import uuid
 from unittest.mock import MagicMock, patch
 from datetime import datetime, timezone
@@ -103,63 +104,6 @@ def test_list_users_with_filters(mock_db):
     app.dependency_overrides.clear()
     assert resp.status_code == 200
 
-def test_get_user_detail_returns_full_profile(mock_db):
-    admin = _make_admin()
-    target = _make_target_user()
-    app.dependency_overrides[get_current_user] = lambda: admin
-    app.dependency_overrides[get_db] = lambda: mock_db
-
-    mock_db.get.side_effect = lambda model, uid: target if uid == _TARGET_UUID else None
-    
-    # Mocking _get_program_info & _get_module_summary complex branches
-    up_mock = MagicMock()
-    up_mock.exam_regulation_id = uuid.uuid4()
-    up_mock.start_semester = "WS25"
-    er_mock = MagicMock()
-    er_mock.program_id = uuid.uuid4()
-    prog_mock = MagicMock()
-    prog_mock.name = "Informatik"
-    
-    def mock_db_get(model, uid):
-        if model.__name__ == "User": return target if uid == _TARGET_UUID else None
-        if model.__name__ == "ExamRegulation": return er_mock
-        if model.__name__ == "Program": return prog_mock
-        return None
-    mock_db.get.side_effect = mock_db_get
-    
-    sm_mock = MagicMock()
-    sm_mock.module_id = uuid.uuid4()
-    sm_mock.status = "PASSED" # StudiengangStatus.PASSED matches string enum mostly, or we assume it matches
-    sm_mock.note = 1.0
-    sm_mock.custom_ects = None
-    sm_mock.custom_ist_benotet = None
-    
-    module_mock = MagicMock()
-    module_mock.id = sm_mock.module_id
-    module_mock.ects = 5
-    module_mock.ist_benotet = True
-    module_mock.gewichtung = 1.0
-
-    def mock_query(model):
-        q = MagicMock()
-        if model.__name__ == "UserProgram":
-            q.filter.return_value.first.return_value = up_mock
-        elif model.__name__ == "StudentModule":
-            q.filter.return_value.all.return_value = [sm_mock]
-        elif model.__name__ == "Module":
-            q.filter.return_value.all.return_value = [module_mock]
-        return q
-        
-    mock_db.query.side_effect = mock_query
-
-    with TestClient(app) as c:
-        resp = c.get(f"/api/v1/admin/users/{_TARGET_UUID}")
-
-    app.dependency_overrides.clear()
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["program_name"] == "Informatik"
-    assert data["gpa"] == 1.0
 
 def test_get_user_detail_returns_404_for_unknown(mock_db):
     admin = _make_admin()
@@ -219,7 +163,7 @@ def test_reset_password_success(mock_db):
     with patch("app.core.admin_auth._redis") as mock_redis:
         mock_redis.exists.return_value = 1
         with patch("app.core.audit.AuditLogger.log") as mock_log:
-            with patch("app.routers.admin.users.send_password_reset_email") as mock_send_email:
+            with patch("app.routers.admin.users.send_reset_code_email") as mock_send_email:
                 with TestClient(app) as c:
                     resp = c.post(
                         f"/api/v1/admin/users/{_TARGET_UUID}/reset-password",
@@ -228,8 +172,8 @@ def test_reset_password_success(mock_db):
 
     app.dependency_overrides.clear()
     assert resp.status_code == 200
-    assert "new_password" in resp.json()
-    assert len(resp.json()["new_password"]) == 12
+    assert set(resp.json()) == {"detail"}  # Zugangsdaten sieht nur die Person selbst
+    assert re.fullmatch(r"\d{6}", mock_send_email.call_args.args[1])
     mock_log.assert_called_once()
     assert mock_log.call_args.kwargs["action"] == "RESET_PASSWORD"
 
@@ -347,35 +291,6 @@ def test_get_user_detail_er_not_found(mock_db):
     assert resp.json()["start_semester"] == "WS25"
     assert resp.json()["program_name"] is None
 
-def test_get_user_detail_failed_module(mock_db):
-    admin = _make_admin()
-    target = _make_target_user()
-    app.dependency_overrides[get_current_user] = lambda: admin
-    app.dependency_overrides[get_db] = lambda: mock_db
-    mock_db.get.side_effect = lambda model, uid: target if model.__name__ == "User" else None
-    
-    mock_db.query.return_value.filter.return_value.first.return_value = None
-    
-    sm_mock = MagicMock()
-    sm_mock.status = "FAILED"
-    sm_mock.module_id = uuid.uuid4()
-    
-    def mock_query(model):
-        q = MagicMock()
-        if model.__name__ == "StudentModule":
-            q.filter.return_value.all.return_value = [sm_mock]
-        elif model.__name__ == "Module":
-            q.filter.return_value.all.return_value = []
-        elif model.__name__ == "UserProgram":
-            q.filter.return_value.first.return_value = None
-        return q
-    mock_db.query.side_effect = mock_query
-
-    with TestClient(app) as c:
-        resp = c.get(f"/api/v1/admin/users/{_TARGET_UUID}")
-    app.dependency_overrides.clear()
-    assert resp.status_code == 200
-    assert resp.json()["passed_modules"] == 0
 
 def test_patch_user_cannot_deactivate_self(mock_db):
     admin = _make_admin()

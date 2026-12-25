@@ -1,12 +1,16 @@
 from datetime import datetime
-from typing import Optional
+from typing import Annotated, Optional
 from uuid import UUID
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 from app.models.task import TaskStatus, TaskPriority
 
+Titel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+Text = Annotated[str, StringConstraints(max_length=10_000)]
+
+
 class TaskBase(BaseModel):
-    title: str
-    description: Optional[str] = None
+    title: Titel
+    description: Optional[Text] = None
     status: TaskStatus = TaskStatus.TODO
     priority: TaskPriority = TaskPriority.MEDIUM
     due_date: Optional[datetime] = None
@@ -18,8 +22,8 @@ class TaskCreate(TaskBase):
     pass
 
 class TaskUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
+    title: Optional[Titel] = None
+    description: Optional[Text] = None
     status: Optional[TaskStatus] = None
     priority: Optional[TaskPriority] = None
     due_date: Optional[datetime] = None
