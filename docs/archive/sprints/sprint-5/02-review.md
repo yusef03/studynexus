@@ -2,13 +2,13 @@
 
 **Zeitraum:** 2026-05-09 – 2026-05-10 (2 intensive Tage)  
 **Status:** ✅ Abgeschlossen — alle 12 Phasen  
-**Basis:** [sprint-5-plan.md](sprint-5-plan.md) | ADR-019–022
+**Basis:** [sprint-5-plan.md](01-plan.md) | ADR-019–022
 
 ---
 
 ## Überblick
 
-Sprint 5 lieferte das vollständige Admin-Panel für StudyNexus — eines der komplexesten Features der Plattform. Geplant als 1-Wochen-Sprint, wurde es in 2 Tagen durch KI-orchestriertes paralleles Entwickeln umgesetzt.
+Sprint 5 lieferte das vollständige Admin-Panel für StudyNexus — eines der komplexesten Features der Plattform. Geplant war eine Woche, umgesetzt wurde es in 2 Tagen.
 
 ### Zahlen auf einen Blick
 

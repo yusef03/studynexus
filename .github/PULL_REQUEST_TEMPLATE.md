@@ -7,7 +7,7 @@ Closes #<!-- Issue Nummer -->
 ## ✅ Checkliste
 - [ ] Code funktioniert lokal
 - [ ] Tests geschrieben und bestanden
-- [ ] CLAUDE.md aktualisiert (falls nötig)
+- [ ] Doku und CHANGELOG aktualisiert (falls nötig)
 - [ ] Keine .env Dateien committed
 - [ ] Commit-Messages folgen dem Format: type(scope): description
 

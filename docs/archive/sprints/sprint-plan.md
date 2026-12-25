@@ -219,7 +219,7 @@
 **Ziel:** Vollständige und korrekte Abbildung der BIN PO 2019 in der Datenbank.
 
 **Grundlage:** Vollständige Analyse von Modulhandbuch BIN 19WS (76 S.), PO BIN 2019, ATPO-FIV 2025.
-Quell-PDFs: `docs/pos_test/` (ATPO-FIV 2025, PO BIN 2019, Modulhandbuch BIN 19WS).
+Quell-PDFs: `docs/pruefungsordnungen/` (ATPO-FIV 2025, PO BIN 2019, Modulhandbuch BIN 19WS).
 Detailliertes Review: [sprint-3/06-phase-3.7.7-review.md](sprint-3/06-phase-3.7.7-review.md)
 
 **Erledigte Tasks:**
@@ -534,7 +534,7 @@ Lücken gegenüber PO BIN 2019 + ATPO-FIV 2025 + Modulhandbuch:
 - Als Admin möchte ich Fehler beim Löschen von Daten sofort im UI sehen
 
 **Technische Tasks:**
-Siehe `docs/sprints/sprint-6-backlog.md` für die genaue Auflistung.
+Siehe `docs/archive/sprints/sprint-6-backlog.md` für die genaue Auflistung.
 
 ---
 
@@ -629,7 +629,7 @@ Das DB-Schema ist bereits vollständig multi-program-fähig (`University → Fac
 | Stundenplan-Import | ICS/Excel-Import für HsH-Stundenplan statt manueller Eingabe | Sprint 5+ |
 | Semester-Planung Export | StudyPlanBoard als PDF oder ICS exportieren | Sprint 6+ |
 | Push-Notifications | 7-Tage-Vorwarnung vor Klausuren via Service Worker | Sprint 6 |
-| KI-Planung | Karteikarten-Generator aus Modulbeschreibungen (LangChain + Claude/OpenAI) | Sprint 8+ |
+| KI-Planung | Karteikarten-Generator aus Modulbeschreibungen | Sprint 8+ |
 | Skill-Tree Visualisierung | Interaktiver Modul-Abhängigkeitsgraph (Voraussetzungen visualisiert) | Sprint 8+ |
 | Notenverbesserungs-Tracking | §11 Abs. 4 ATPO: bestandene Prüfungen können einmal zur Notenverbesserung wiederholt werden | Sprint 5+ |
 | Auto-Suggest Ergänzende Fächer | KI-basierter Vorschlag passender BIN-209-Sub-Module basierend auf WAHLPFLICHT-Auswahl | Sprint 8+ |

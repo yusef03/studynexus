@@ -40,4 +40,7 @@ Thumbs.db
 *.zip
 *.tar.gz
 studynexus/
-.claude/
+# Frontend-Ausgaben
+frontend/coverage/
+*.tsbuildinfo
+test_output.txt

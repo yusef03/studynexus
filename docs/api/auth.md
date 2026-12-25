@@ -1,101 +1,16 @@
-# Auth API
+# Konto und Anmeldung
 
-Base path: `/api/v1/auth`
+| Anfrage | Zweck | Antwort |
+|---|---|---|
+| `POST /auth/register` | Konto anlegen (`email`, `full_name`, `password`, `preferred_language`) | 202 |
+| `POST /auth/verify` | Code bestätigen (`email`, `password`, `code`) | Token |
+| `POST /auth/code` | neuen Code schicken (`email`, `password`) | 202 |
+| `POST /auth/login` | anmelden | Token, 401, 403 `NICHT_BESTAETIGT`, 429 |
+| `POST /auth/logout` | Sitzung sofort sperren | 204 |
+| `POST /auth/passwort-vergessen` | Code zum Zurücksetzen (`email`) | 202 |
+| `POST /auth/passwort-neu` | neues Passwort (`email`, `code`, `new_password`) | 204 |
 
----
-
-## POST /register
-
-Create a new user account. Restricted to `@stud.hs-hannover.de` email addresses only.
-
-**Request body**
-```json
-{
-  "email": "max.mustermann@stud.hs-hannover.de",
-  "password": "securepassword123",
-  "full_name": "Max Mustermann",
-  "preferred_language": "de",
-  "matrikelnummer": "1234567",
-  "birth_date": "2000-05-15",
-  "hochschule": "Hochschule Hannover"
-}
-```
-
-**Response 201**
-```json
-{
-  "id": "uuid",
-  "email": "max.mustermann@stud.hs-hannover.de",
-  "full_name": "Max Mustermann",
-  "preferred_language": "de",
-  "matrikelnummer": "1234567",
-  "birth_date": "2000-05-15",
-  "hochschule": "Hochschule Hannover",
-  "is_active": true,
-  "is_premium": false,
-  "created_at": "2026-04-18T00:00:00Z"
-}
-```
-
-**Response 409** – Email already registered.
-**Response 422** – Validation error (invalid email domain, missing fields).
-
----
-
-## POST /verify
-
-Verify a user's email address using a 6-digit code sent via Resend.
-
-**Request body**
-```json
-{
-  "email": "max.mustermann@stud.hs-hannover.de",
-  "code": "123456"
-}
-```
-
-**Response 200** – Email verified successfully.
-**Response 400** – Invalid or expired verification code.
-**Response 404** – User not found.
-
----
-
-## POST /login
-
-Authenticate and receive a JWT access token. Token is set as an `httpOnly` cookie by the Next.js API proxy.
-
-**Request body**
-```json
-{
-  "email": "max.mustermann@stud.hs-hannover.de",
-  "password": "securepassword123"
-}
-```
-
-**Response 200**
-```json
-{
-  "access_token": "<jwt>",
-  "token_type": "bearer"
-}
-```
-
-**Response 401** – Invalid email or password.
-**Response 403** – Account not verified or deactivated.
-
----
-
-## POST /logout
-
-Invalidate the current session. The Next.js API proxy clears the `httpOnly` cookie.
-
-**Response 204** – No content.
-
----
-
-## Security Notes
-
-- **Email Domain Validation:** Registration enforces `@stud.hs-hannover.de` domain via Pydantic validator (see ADR-008).
-- **Token Lifetime:** JWT access tokens are valid for 7 days (configurable via `ACCESS_TOKEN_EXPIRE_MINUTES` in `.env`).
-- **Cookie Security:** `httpOnly`, `sameSite=lax`, `secure` in production. Cookie lifetime matches token lifetime.
-- **CSRF Protection:** All mutating requests require `x-studynexus-client: true` header (validated by Next.js middleware).
+- Erlaubt sind die Endungen in `universities.email_domains`. Eine weitere Hochschule braucht keinen neuen Code.
+- 202 kommt auch, wenn es das Konto schon oder noch nicht gibt. So lässt sich nicht ausprobieren, wer angemeldet ist.
+- Codes gelten 15 Minuten und höchstens 5 Versuche.
+- Je Viertelstunde sind 10 falsche Anmeldungen pro Konto und 100 pro Adresse möglich, danach folgt 429 mit `Retry-After`.
