@@ -4,6 +4,38 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Echter Studienverlauf, PDF-Import und neue Oberfläche (2026-12-23)
+#### Added
+- **Studienverlauf**, der sich an Fehlversuche, Fristen und eigenes Tempo anpasst ([Doku](docs/architecture/studienverlauf.md))
+- **Einrichtung per PDF**: Notenspiegel, Prüfungsanmeldungen und Zahlungsbeleg mit Vorschau
+- **Kalender** mit echten Wochen, Vorlesungszeiten, Prüfungen und Fristen, Export als iCal
+- **Semesterbeiträge** mit Posten und Erinnerung an die Rückmeldung
+- Teststrategie mit Mutation Testing, Eigenschafts- und Architektur-Tests ([Messwerte](docs/testing.md))
+- Passwort vergessen, Konto löschen, Semesterkalender im Admin-Bereich
+#### Changed
+- Semester sind überall echte Codes (`2026W`), das laufende Semester wird aus dem Datum berechnet
+- Erlaubte E-Mail-Endungen gehören zur Hochschule statt in den Code
+- Next.js 16, React 19, aktuelle Backend-Pakete; Migrationen laufen beim Start
+- Einzelne Fächer eines Sammelmoduls zählen sofort für die ECTS, wie im Notenspiegel
+- README und Dokumentation neu geordnet, ältere Pläne und Berichte liegen im [Archiv](docs/archive/README.md)
+#### Security
+- Fünfzehn Lücken geschlossen, einzeln beschrieben in [docs/security.md](docs/security.md)
+#### Removed
+- Digitaler Studierendenausweis, Matrikelnummer und Geburtsdatum bei der Registrierung, Hinweis auf eine Kooperation
+
+
+### Regelwerk — Prüfungsordnungen als Daten (2026-12-23)
+#### Added
+- **Regelwerk pro Prüfungsordnung**: Noten, Versuche, Wahlpflicht, Zulassungen und Prüfungsarten als Daten, im Admin-Bereich änderbar ([Doku](docs/architecture/regelwerk.md))
+- Fächer eines Sammelmoduls mit Bereich und Vorschlägen, Fehlversuche, Auswahl zählender Wahlmodule, Module entfernen
+- Integrationstests mit echtem Postgres, Typprüfung und Produktions-Build in der CI
+#### Fixed
+- Gesamtnote nach ATPO: Gewicht aus der PO, abgeschnitten statt gerundet
+- Ergänzende Fächer wurden doppelt gezählt; ein drittes Wahlpflichtmodul und der letzte Fehlversuch waren nicht eintragbar
+- Seminar und Praxisprojekte ließen sich nicht benoten
+- Produktions-Build war defekt; Hochschulen und Module wurden dauerhaft zwischengespeichert
+- Zwei Prüfungen zur selben Zeit wurden nicht als Kollision erkannt
+
 ### DevOps — CI/CD Pipeline & Code Quality (2026-05-23)
 #### Added
 - **GitHub Actions Workflow (`.github/workflows/frontend-ci.yml`)**: Automated pipeline triggering on `push` and `pull_request` to `main`/`master`.
@@ -89,7 +121,7 @@ All notable changes to this project will be documented in this file.
 - **`components/admin/DeleteDialog.tsx`**: Tippe-Bestätigungswort (`LÖSCHEN`/`DELETE`, i18n-fähig), Admin-Session-Prüfung, rotes Danger-Styling
 - **`components/admin/StatusBadge.tsx`**: 6 Varianten (active/inactive/archived/verified/unverified/premium), dark-mode-aware Farben, i18n
 - **`components/admin/AuditBadge.tsx`**: created/modified Varianten, locale-aware Datum + Uhrzeit, Clock-Icon
-- **Mobile-Regeln**: PROJECT.md Regel 18–20 — mobile-first, i18n-Admin-Namespace, Admin-Nav-Architektur
+- **Mobile-Regeln**: mobile-first, i18n-Admin-Namespace, Admin-Nav-Architektur
 
 ### Sprint 5 Phase 6 — Admin Dashboard + Analytics Frontend (2026-05-09)
 #### Added

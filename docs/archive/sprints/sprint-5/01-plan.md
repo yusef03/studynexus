@@ -67,7 +67,7 @@ ALTER TABLE users ADD COLUMN last_login_at TIMESTAMP WITH TIME ZONE;
 ALTER TABLE users ADD COLUMN admin_notes TEXT;  -- interne Notizen (nur Admin sichtbar)
 ```
 
-> **Admin-Seed:** Nicht in der Migration — manuell setzen nach erstem Login (siehe PROJECT.md → "Admin-Flag setzen").
+> **Admin-Seed:** Nicht in der Migration — manuell setzen nach erstem Login.
 
 ### Migration 0016 – Audit Log
 
@@ -668,7 +668,7 @@ Import-Flow:
 - [x] `app/core/security.py` – `create_access_token` mit `is_admin` JWT-Claim
 - [x] `app/routers/admin/auth.py` – `POST /admin/auth/session`, `DELETE /admin/auth/session`, `GET /admin/auth/me`
 - [x] `app/routers/auth.py` – Login setzt `last_login_at` + übergibt `is_admin` an JWT
-- [x] Seed: Admin-Flag manuell setzen (kein Email-Seed im Code — Anleitung in PROJECT.md)
+- [x] Seed: Admin-Flag manuell setzen (kein Email-Seed im Code)
 - [x] Backend-Tests: 15/15 grün — Zugriffskontrolle, Session-Flow, mock_admin_user + admin_client Fixtures
 
 ### Phase 2 – User-Management Backend ✅ (2026-05-09)

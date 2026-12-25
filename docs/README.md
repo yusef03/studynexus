@@ -1,35 +1,14 @@
-# StudyNexus — Zentrale Dokumentation (Map of Content)
+# Dokumentation
 
-Willkommen in der zentralen Projektdokumentation von StudyNexus. Um das Projekt übersichtlich und pflegbar zu halten, ist das Wissen in folgende Bereiche strukturiert:
+| Frage | Datei |
+|---|---|
+| Was soll die App können, und für wen? | [Anforderungen](requirements/README.md) |
+| Wie wird eine Prüfungsordnung zu Daten? | [Regelwerk](architecture/regelwerk.md) |
+| Wie entstehen Studienplan, Semester und Import? | [Studienverlauf](architecture/studienverlauf.md) |
+| Warum wurde etwas so entschieden? | [Architekturentscheidungen](architecture/decisions.md) |
+| Woher weiß man, dass die Zahlen stimmen? | [Teststrategie](testing.md) |
+| Welche Lücken gab es, und wie wurden sie geschlossen? | [Sicherheit](security.md) |
+| Welche Schnittstellen gibt es? | [API](api/README.md) |
 
-## 📁 Verzeichnis-Struktur
-
-### 1. [Sprints (`/sprints`)](sprints/)
-Die chronologische Entwicklung des Projekts. Jeder Sprint hat seinen eigenen Ordner mit Plänen, Reviews und Bug-Reports.
-- `sprint-plan.md` ist der Master-Plan für alle Sprints.
-- `sprint-5/` enthält z.B. das aktuelle Admin-Panel.
-
-### 2. [Requirements (`/requirements`)](requirements/)
-Hier liegt das "Was" und "Warum".
-- `use-cases.md`: Generelle User-Stories (Studenten)
-- `admin-po-use-cases.md`: Vollständige Use-Cases für das Admin-Panel (sehr detailliert)
-- `domain-model.md`: Beschreibung der Datenbank-Entitäten
-- `nfas.md`: Nicht-funktionale Anforderungen
-
-### 3. [API-Referenz (`/api`)](api/)
-Spezifikationen und Payload-Beispiele für unsere FastAPI-Routen.
-*(Siehe das lokale `README.md` im Ordner für eine Endpunkt-Übersicht)*
-
-### 4. [Architektur (`/architecture`)](architecture/)
-Entscheidungen, die die technische Basis betreffen.
-- `decisions.md`: Architecture Decision Records (ADRs). Alle großen technischen Entscheidungen werden hier mit Kontext und Begründung festgehalten.
-
-### 5. [Qualitätssicherung (`/qa`)](qa/)
-- Offizielle Abnahme- und Testberichte (z.B. der formale Abschluss von Sprint 5).
-
-### 6. [PO-Testdokumente (`/pos_test`)](pos_test/)
-- Original-PDFs der Hochschule Hannover (Prüfungsordnungen, ATPO, Modulhandbücher), die als rechtliche Grundlage für die App dienen.
-
----
-
-> **Regel:** Bevor du Code schreibst, lies immer die globale `PROJECT.md` im Projekt-Root. Sie enthält die destillierte Wahrheit aller hier abgelegten Dokumente!
+In [pruefungsordnungen/](pruefungsordnungen/) liegen die offiziellen Dokumente der Hochschule Hannover, auf denen die
+Regeln beruhen. Ältere Pläne und Berichte sind im [Archiv](archive/README.md).

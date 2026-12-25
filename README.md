@@ -1,156 +1,135 @@
-# StudyNexus 🎓
+<div align="center">
 
-> Gamified cloud-based SaaS platform for integrated study and collaboration management.
+# StudyNexus
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-In%20Development-blue)]()
+**My degree in one app.**<br>
+Grades, study plan, timetable, exams and semester fees, calculated by the real exam regulations.
 
-## What is StudyNexus?
+[![Backend CI](https://github.com/yusef03/studynexus/actions/workflows/backend-ci.yml/badge.svg?branch=main)](https://github.com/yusef03/studynexus/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/yusef03/studynexus/actions/workflows/frontend-ci.yml/badge.svg?branch=main)](https://github.com/yusef03/studynexus/actions/workflows/frontend-ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6d5dfc)](LICENSE)
 
-StudyNexus is an integrated, cloud-based B2C SaaS application that combines personal study management, social collaboration tools, and gamified learning processes in one central platform — independent of outdated university IT infrastructure.
+[What it does](#what-it-does) · [How it works](#how-it-works) · [How it was built](#how-it-was-built) · [Run it](#run-it-locally) · [Documentation](docs/README.md)
 
-### The Engineering Approach 🤖
-StudyNexus is a modern full-stack project that I developed in the role of **Product Owner & AI Engineer**. While the entire system architecture, UX/UI concepts, and problem-solving strategies are my own, I heavily orchestrated state-of-the-art AI agents (e.g., tooling) for code generation and refactoring. This AI-driven workflow reduced development time by over 90%. 
+<img src="docs/images/overview.png" alt="Overview with average, credits, expected graduation, next exams and open tasks" width="860">
 
-My primary focus during this project was on:
-- **System Architecture** (Docker, FastAPI, Next.js, PostgreSQL)
-- **Prompt Engineering & AI Orchestration**
-- **UX/UI Design & Product Strategy**
-- **Deployment & Security** (CSRF, JWT, TanStack Query)
+<sub>All screenshots show a demo account with invented data.</sub>
 
-## Core Features
+</div>
 
-### Study Management
-- ✅ **Mission Control Dashboard** — GPA tracker, ECTS progress, Smart Timeline, Exam Countdown
-- ✅ **Visual Study Plan** — Dynamic semester buckets with touch DnD, Wahlpflicht catalog, Ergänzend sub-modules
-- ✅ **BIN PO Integration** — Full Prüfungsordnung import for B.Sc. Informatik (Hannover): module catalog, ECTS validation, Vorprüfungs-Milestone, prerequisites, `custom_ist_benotet` flag
-- ✅ **PO-Übersicht** — Live progress table across all PO modules with note validation and pruefungsart badges
-- ✅ **Note & Grade Logic** — Strict validation per pruefungsart, weighted GPA calculation, min-pass enforcement
+## Why
 
-### Scheduling & Tasks
-- ✅ **Interactive Schedule Board** — 15-min CSS Grid engine with collision detection, ghosting mode, semester binding
-- ✅ **Kanban Board** — Touch-native task management (@dnd-kit) with columns: To Do, In Progress, Exam Ready, Done
-- ✅ **Mobile Quick Add FAB** — Floating action button for rapid task/event creation on mobile
+Universities spread a degree across several portals, PDFs and regulations. StudyNexus brings it together. You set it up once with the PDFs from the university portal, and the app works out the rest: average, credits, admissions, deadlines and when you will finish.
 
-### User Experience
-- ✅ **Digital ID Card** — Premium glassmorphism student ID with real university data and current semester display
-- ✅ **Current Semester Tracking** — Auto-calculated from registration start semester, shown across sidebar and profile
-- ✅ **Settings & Profile** — Password change, personal data, university program, language switcher
-- ✅ **Mobile-First Experience** — Agenda view, responsive navigation, touch-optimized interactions
-- ✅ **Bilingual (DE/EN)** — Full i18n with next-intl, zero hardcoded strings
+I study Applied Computer Science at Hochschule Hannover and built it for my own degree. That is the program it supports today. Regulations, semester dates, fees and allowed e-mail domains are data, so further programs and universities can be added in the admin area.
 
-### Planned
-- 🛠 **Admin UX & Data Operations** — PDF import, batch ops, dry-runs *(Sprint 6)*
-- 🚀 **PWA, Branding & Launch** — Offline capability, deployments *(Sprint 7)*
-- 🎓 **Multi-Program-Architektur** — Expanding beyond BIN *(Sprint 8)*
-- 🤝 **Community & AI Features** — Study Groups, AI recommendations *(Sprint 9)*
+## What it does
 
-## Tech Stack
+**Fail an exam, and the plan adjusts.** The module moves to a semester in which it can be retaken, with its deadline, and everything that depends on it moves along.
 
-| Layer    | Technology                                      |
-| -------- | ----------------------------------------------- |
-| Frontend | Next.js 14, TypeScript, Tailwind CSS, shadcn/ui |
-| i18n     | next-intl (DE + EN), date-fns locale-aware      |
-| Backend  | FastAPI (Python), SQLAlchemy, Alembic           |
-| Database | PostgreSQL, Redis                               |
-| Auth     | JWT (python-jose), bcrypt 4.1.3, httpOnly proxy |
-| AI       | OpenAI API / tooling API via LangChain           |
-| DevOps   | Docker, GitHub Actions                          |
+<div align="center">
+<img src="docs/images/study-plan.gif" alt="An exam is marked as failed and the study plan moves it to the next semester" width="860">
+</div>
 
-## Sprint Status
+| | |
+| --- | --- |
+| **Set up once** | Reads the transcript, exam registrations and payment receipt as PDF, with a preview before anything is saved |
+| **Study plan** | Follows the regulations and your own pace, modules can be moved by drag and drop |
+| **Grades by the rules** | Weights, electives, attempts, retake deadlines and admissions as defined in the exam regulations |
+| **One calendar** | Lectures, exams, deadlines and submissions in real weeks, with iCal export |
+| **Semester fees** | Amounts and re-registration periods per semester, with a reminder |
+| **Tasks** | Board for exercises and submissions, linked to modules |
+| **Admin area** | Universities, regulations, modules, semester dates and an audit log |
 
-| Sprint | Focus | Status |
-|--------|-------|--------|
-| 1 | Auth, setup, base infra | ✅ Complete |
-| 2 | Dashboard, schedule, kanban | ✅ Complete |
-| 3 | Study plan, DnD, Quick Add FAB | ✅ Complete |
-| 3.7 | BIN PO full integration | ✅ Complete |
-| 4 | PO-Übersicht, note validation, Vorprüfungs-Milestone | ✅ Complete |
-| 5 | Admin Panel (university/PO/user management, analytics, hotfixes) | ✅ Complete (100% Coverage + CI/CD) |
-| 6 | Admin UX & Data Operations (Imports, Batch Ops) | Backlog |
-| 7 | PWA, Branding & Launch | Backlog |
-| 8 | Multi-Program-Architektur | Backlog |
-| 9 | Community & AI Features | Backlog |
+German and English, desktop and phone.
 
-## Authentication & Security
+## How it works
 
-StudyNexus incorporates strict security mechanisms:
-- **HsH-Only:** Registration strictly verifies the domain for `@stud.hs-hannover.de`.
-- **Email Verification:** Accounts require a 6-digit confirmation code generated and sent via Resend API.
-- **Stateless Session Control:** Next.js proxies manage `httpOnly` secure cookies (7-day lifetime).
-- **CSRF Protection:** Custom header validation (`x-studynexus-client`) + Origin/Host matching on all mutating requests.
-- **Admin-Session:** Short-lived Redis tokens (15 min) for destructive admin operations, separate from regular session.
-- **Audit Log:** Every admin mutation logged with before/after state, reason, and IP.
-
-## Project Structure
-
-```
-studynexus/
-├── frontend/               # Next.js App (App Router)
-│   ├── messages/            # i18n translations (de.json, en.json)
-│   ├── src/
-│   │   ├── app/             # Pages & API routes
-│   │   ├── components/      # UI components (kanban, schedule, study, dashboard)
-│   │   ├── hooks/queries/   # TanStack Query hooks
-│   │   └── types/           # TypeScript interfaces
-├── backend/                 # FastAPI App
-│   ├── app/
-│   │   ├── routers/         # API endpoints
-│   │   ├── models/          # SQLAlchemy models
-│   │   ├── schemas/         # Pydantic schemas
-│   │   └── core/            # Auth, security, config
-│   └── alembic/             # Database migrations
-├── docs/                    # Documentation
-│   ├── api/                 # API endpoint documentation
-│   ├── architecture/        # Architecture Decision Records (ADR)
-│   ├── requirements/        # Domain model, use cases, NFAs
-│   └── sprints/             # Sprint plans & reviews
-├── PROJECT.md           # AI project memory
-├── CHANGELOG.md             # Version history
-└── docker-compose.yml       # Development environment
+```mermaid
+flowchart LR
+    B([Browser]) -->|httpOnly cookie| N[Next.js]
+    N -->|bearer token| A[FastAPI]
+    A --> K[Calculation core<br>grades, credits, plan]
+    R[(Exam regulations<br>as JSON)] --> K
+    A --> P[(PostgreSQL)]
+    A --> D[(Redis)]
 ```
 
-## Documentation
+- **Regulations are data.** What differs between universities or versions is validated JSON, not code. [More](docs/architecture/regelwerk.md)
+- **One place calculates.** Dashboard, module list and admin area use the same result from a core that knows neither database nor web.
+- **The plan is computed, not stored.** Only facts and personal wishes are saved, so it cannot go stale. [More](docs/architecture/studienverlauf.md)
+- **The browser never sees the token.** Next.js keeps it in a cookie that JavaScript cannot read, and the backend checks every permission itself. [More](docs/security.md)
 
-- [Architecture Decisions](docs/architecture/)
-- [Requirements & Use Cases](docs/requirements/)
-- [Sprint Plans & Reviews](docs/sprints/)
-- [API Documentation](docs/api/)
+## How it was built
 
-## Development Setup
+Tests have a known weak spot, the **test oracle problem**. If code and tests rest on the same wrong assumption, everything is green and still wrong. It happened here: every test passed at 100 % backend coverage, and the app was two credits short of my official transcript. So a result only counts once something independent confirms it.
+
+| Step | What happens | Evidence |
+| ---- | ------------ | -------- |
+| **Specify** | Regulations, domain model and use cases define what is correct. Decisions and their reasons are written down | [25 ADRs](docs/architecture/decisions.md), [requirements](docs/requirements/) |
+| **Constrain** | Architecture rules run as tests. The calculation core knows no database, grades have one source, no semester is hardcoded, every route needs a login unless listed | [`test_architektur.py`](backend/tests/test_architektur.py) |
+| **Verify** | Random study histories against properties of the regulations, plus a second, independent grade calculation | [`test_eigenschaften.py`](backend/tests/test_eigenschaften.py) |
+| **Test the tests** | 855 faults injected into the calculation core. At 100 % coverage the tests caught 88.4 %, now 98.0 % | [Test strategy](docs/testing.md) |
+| **Compare** | The result is checked by hand against the transcript and the exam regulations | [Test strategy](docs/testing.md) |
+
+Grades and deadlines have to be reproducible, and transcripts are private. PDFs are therefore read by fixed rules and never leave the server.
+
+Weaknesses were reproduced as attacks first, then closed: [docs/security.md](docs/security.md).
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS, TanStack Query, next-intl |
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic |
+| Data | PostgreSQL 16, Redis 7 |
+| Quality | pytest, Hypothesis, mutmut, Jest, GitHub Actions, Docker Compose |
+
+## Run it locally
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/yusef03/studynexus.git
 cd studynexus
-
-# 2. Configure environment
-cp .env.example .env
-
-# 3. Start all services
+cp .env.example .env      # then set your own passwords and SECRET_KEY
 docker compose up --build
-
-# 4. Run database migrations
-docker compose exec backend alembic upgrade head
 ```
 
-**Access:**
-- Frontend: http://localhost:3000/de
-- API Docs: http://localhost:8000/api/docs
+The app runs at http://localhost:3000, the API description at http://localhost:8000/api/docs. Migrations run on start and also load the regulations.
 
-**Useful commands:**
+<details>
+<summary>E-mails, updates and tests</summary>
+
+<br>
+
+Without `RESEND_API_KEY` no e-mails are sent. The confirmation code appears in the backend log instead: `docker compose logs backend`.
+
+After pulling changes to the dependencies, start once with `docker compose up --build --renew-anon-volumes`.
+
 ```bash
-# Run backend tests
-docker compose exec backend pytest tests/ -v
+# Frontend
+cd frontend && npm ci && npm test
 
-# Access database
-docker compose exec db psql -U studynexus -d studynexus
-
-# Note: Automated CI/CD Pipelines (GitHub Actions) are configured!
-# Any push to `main` will trigger `frontend-ci.yml` and `backend-ci.yml`.
-# Both pipelines enforce a strict 100% test coverage rule.
+# Backend, needs an empty PostgreSQL database
+cd backend && pip install -r requirements-dev.txt
+TEST_DATABASE_URL=postgresql://user:pass@localhost/studynexus_test pytest --cov=app
 ```
 
-## License
+CI runs linting, type checks, both test suites, a vulnerability check of all dependencies and a production build. The backend must stay at 100 % coverage.
 
-MIT © 2026 Yusef
+</details>
+
+## Project structure
+
+```text
+backend/    FastAPI, calculation core, PDF import, migrations, tests
+frontend/   Next.js app in German and English, tests
+docs/       requirements, architecture, security, test strategy, API
+```
+
+The detailed documentation is mostly in German: [docs/](docs/README.md). Changes are listed in the [changelog](CHANGELOG.md).
+
+## Status
+
+In development and not running publicly. StudyNexus is a student project and not affiliated with Hochschule Hannover.
+
+[MIT](LICENSE) © 2026 Yusef B.

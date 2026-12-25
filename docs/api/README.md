@@ -1,15 +1,15 @@
-# API Spezifikationen
+# API
 
-Diese Dateien dokumentieren das Verhalten und die Schnittstellen unserer FastAPI-Routen (`/api/v1/...`).
+Alle Pfade beginnen mit `/api/v1`. Der Browser spricht nie direkt mit dem Backend, sondern mit `/api/<pfad>` im
+Frontend. Dort wird das Cookie in einen `Authorization`-Header übersetzt.
 
-## 📚 Endpunkt-Katalog
+Felder und Typen stehen immer aktuell in der erzeugten Beschreibung unter http://localhost:8000/api/docs
+(nur in der Entwicklung). Diese Dateien erklären, was dort nicht steht.
 
-* **[auth.md](auth.md)**: Login, Registrierung, JWT-Handling und E-Mail-Verifizierung.
-* **[me.md](me.md)**: Profil-Verwaltung des aktuell eingeloggten Nutzers (`/api/v1/me`).
-* **[study-plan.md](study-plan.md)**: Verwaltung von Hochschulen, Studiengängen, POs und Modulen (`/api/v1/...`).
-* **[mission.md](mission.md)**: Tasks und Events für das Mission Control Dashboard (`/api/v1/mission`).
-* **[stats.md](stats.md)**: Abruf von ECTS, GPA und PO-Meilensteinen (`/api/v1/me/stats`).
-* **[health.md](health.md)**: System-Status Endpunkte (`/api/v1/health`).
-* **[admin.md](admin.md)**: Alle geschützten Routen für das Admin-Panel (`/api/v1/admin/...`).
+- [auth.md](auth.md): Konto, Code, Anmeldung
+- [me.md](me.md): Studiengang, Module, Plan, Import, Kalender, Beiträge
+- [mission.md](mission.md): eigene Termine und Aufgaben
+- [admin.md](admin.md): Verwaltung
+- [health.md](health.md): Systemstatus
 
-> **Wichtig:** Achte darauf, dass diese Markdown-Dateien aktualisiert werden, sobald sich Request/Response-Schemas in FastAPI ändern.
+Semester sind überall Codes wie `2026W` (Winter 2026/27) oder `2027S` (Sommer 2027).

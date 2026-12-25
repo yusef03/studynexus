@@ -235,7 +235,7 @@ Response: `204 No Content`
 | `GET` | `/admin/exam-regulations` | is_admin | Liste (filter: `program_id`, `include_archived`) |
 | `POST` | `/admin/exam-regulations` | Admin-Token | Anlegen |
 | `GET` | `/admin/exam-regulations/{id}` | is_admin | Detail + Modulanzahl |
-| `PATCH` | `/admin/exam-regulations/{id}` | Admin-Token | Bearbeiten |
+| `PATCH` | `/admin/exam-regulations/{id}` | is_admin | Bearbeiten, auch das [Regelwerk](../architecture/regelwerk.md) |
 | `POST` | `/admin/exam-regulations/{id}/archive` | Admin-Token | Soft Delete (Begründung Pflicht) |
 | `POST` | `/admin/exam-regulations/{id}/restore` | Admin-Token | Wiederherstellen |
 

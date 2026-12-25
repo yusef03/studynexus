@@ -146,7 +146,7 @@ Alles in einem Repository (Monorepo).
 - Einfachere Entwicklung als Einzelperson
 - Ein Git-History für das gesamte Projekt
 - Einfacheres Docker Compose Setup
-- PROJECT.md als zentrales Projektgedächtnis
+- Eine gemeinsame Dokumentation
 
 **Konsequenzen:**
 
@@ -630,3 +630,64 @@ User- und Modul-Tabellen können tausende Einträge haben. Client-side Paginatio
 - Alle Admin-Router haben `skip`/`limit` Parameter
 - `AdminUserListResponse` Schema: `{ items, total, page, limit }`
 - Frontend: Pagination-Komponente mit Seiten-Navigation
+
+---
+
+## ADR-023: Prüfungsordnungen als Daten statt als Code
+
+**Status:** Akzeptiert ✅
+**Datum:** 2026-12-23
+
+**Kontext:**
+Regeln der PO BIN 2019 standen verteilt im Code (134 ECTS, höchstens 2 Wahlpflichtmodule, BIN-209, Notenstufen, Semester 1 bis 3). Die Gesamtnote wurde an zwei Stellen unterschiedlich berechnet und wich von der ATPO ab. Ein zweiter Studiengang hätte neuen Code gebraucht.
+
+**Entscheidung:**
+- Jede PO hat ein geprüftes JSON-Regelwerk (`exam_regulations.regelwerk`), siehe [regelwerk.md](regelwerk.md)
+- `study_rules.py` ist die einzige Berechnung für Studierende und Admin
+- Planen wird nicht gesperrt: Mehr Wahlmodule als nötig sind erlaubt (§ 24 Abs. 2 ATPO), gezählt wird nach Regelwerk
+- Regeln werden gegen eine echte Datenbank getestet statt gegen Mocks
+
+**Konsequenzen:**
+- Migration 0018, korrigiert auch BIN-Daten (Seminar und Praxisprojekte benotet, Bachelorarbeit 2 Versuche, Englisch als Zulassungsvoraussetzung)
+- `GET /me/stats` liefert `meilensteine` statt fester `sem4_…`/`ba_…`-Felder
+- `gpa_service.py` entfällt
+
+---
+
+## ADR-024: Der Studienverlauf wird berechnet, nicht gespeichert
+
+**Status:** Akzeptiert ✅
+**Datum:** 2026-12-23
+
+**Kontext:**
+Der Plan bestand aus festen Semester-Töpfen 1 bis 6. Wer Prüfungen wiederholt oder länger studiert, musste alles von Hand verschieben, und der Kalender hing an einem fest eingetragenen Semester.
+
+**Entscheidung:**
+- Semester sind Codes (`2026W`), abgeleitet aus Datum und Startsemester
+- Gespeichert wird nur, was jemand selbst festlegt. Den Rest verteilt `planung.py` bei jeder Abfrage neu
+- Semesterzeiten, Fristen und Beiträge sind Daten je Hochschule oder Studiengang
+- Alle Anfragen des Browsers laufen durch eine Proxy-Route im Frontend, das Backend prüft jede Berechtigung
+
+**Konsequenzen:**
+- Migration 0019 übersetzt die alten Angaben
+- ADR-004, ADR-005, ADR-007 und ADR-016 sind damit überholt
+
+---
+
+## ADR-025: Tests werden selbst getestet
+
+**Status:** Akzeptiert ✅
+**Datum:** 2026-12-23
+
+**Kontext:**
+Bei 100 % Coverage wich die Punktzahl trotzdem vom Notenspiegel ab, weil Code und Tests dieselbe falsche Annahme hatten. Mehr Tests derselben Art hätten daran nichts geändert.
+
+**Entscheidung:**
+- Mutation Testing misst, ob die Tests eingebaute Fehler im Rechenkern finden
+- Eigenschaftstests prüfen Regeln an zufälligen Studienverläufen, die Gesamtnote zusätzlich mit einer zweiten Berechnung
+- Architekturregeln stehen als Tests im Build und nicht nur im Text
+- Der Vergleich mit Unterlagen der Hochschule bleibt Handarbeit
+
+**Konsequenzen:**
+- Neue Entwicklungspakete `hypothesis` und `mutmut`, Ablauf und Messwerte in [testing.md](../testing.md)
+- Coverage von 100 % bleibt Pflicht, gilt aber nicht mehr als Nachweis

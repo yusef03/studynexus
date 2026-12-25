@@ -129,7 +129,7 @@ Der Code muss verständlich, testbar und erweiterbar sein.
 - Alle API-Endpunkte sind in docs/api/ dokumentiert
 - Keine Funktion länger als 50 Zeilen (Single Responsibility)
 - Jede Architekturentscheidung ist in docs/architecture/ dokumentiert (ADR-Format)
-- PROJECT.md wird nach jeder Session aktualisiert
+- Dokumentation und CHANGELOG werden mit jeder Änderung aktualisiert
 
 **Test:** pytest --cov zeigt >= 80% Coverage
 

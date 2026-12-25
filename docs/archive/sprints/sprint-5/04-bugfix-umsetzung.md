@@ -8,7 +8,7 @@
 
 ## Zusammenfassung
 
-**Root Cause A (CSRF-Header)** war die Hauptursache für 90% der Bugs. Der [`middleware.ts`](../../frontend/src/middleware.ts:46) verlangte bei POST/PATCH/DELETE den Header `x-studynexus-client: true`, aber [`adminFetch.ts`](../../frontend/src/lib/adminFetch.ts:19) setzte diesen nicht.
+**Root Cause A (CSRF-Header)** war die Hauptursache für 90% der Bugs. Der `middleware.ts` verlangte bei POST/PATCH/DELETE den Header `x-studynexus-client: true`, aber `adminFetch.ts` setzte diesen nicht.
 
 **Root Cause B (i18n-Keys)** betraf die Universities-Form — Keys existierten nur in `detail`, nicht in `form`.
 
@@ -20,7 +20,7 @@
 
 ### ✅ Fix 1: CSRF-Header in adminFetch.ts (BF-02, 03, 05, 06, 08, 09, 10, 11, 12, 14, 15, 16)
 
-**Datei:** [`frontend/src/lib/adminFetch.ts`](../../frontend/src/lib/adminFetch.ts:19)
+**Datei:** `frontend/src/lib/adminFetch.ts`
 
 **Änderung:**
 ```typescript
@@ -49,8 +49,8 @@ const headers: Record<string, string> = {
 ### ✅ Fix 2: i18n-Keys für Universities-Form (BF-07, BF-09)
 
 **Dateien:**
-- [`frontend/messages/de.json`](../../frontend/messages/de.json:689)
-- [`frontend/messages/en.json`](../../frontend/messages/en.json:689)
+- `frontend/messages/de.json`
+- `frontend/messages/en.json`
 
 **Änderung:** Hinzugefügt unter `admin.universities.form`:
 ```json
@@ -73,8 +73,8 @@ const headers: Record<string, string> = {
 ### ✅ Fix 3: Admin-Link in User-Dashboard (BF-01)
 
 **Dateien:**
-- [`frontend/src/components/dashboard/AppSidebar.tsx`](../../frontend/src/components/dashboard/AppSidebar.tsx:1)
-- [`frontend/src/components/dashboard/MobileNav.tsx`](../../frontend/src/components/dashboard/MobileNav.tsx:1)
+- `frontend/src/components/dashboard/AppSidebar.tsx`
+- `frontend/src/components/dashboard/MobileNav.tsx`
 
 **Änderung (korrigiert):**
 - Das Problem war ein aggressives Next.js 14 URL-Caching der Route `/api/auth/me`. Next.js cachite die Profil-Antwort des ersten Nutzers global für alle weiteren Anfragen.
@@ -91,8 +91,8 @@ const headers: Record<string, string> = {
 ### ✅ Fix 4: Prerequisites-Link entfernt (BF-13)
 
 **Dateien:**
-- [`frontend/src/components/admin/AdminSidebar.tsx`](../../frontend/src/components/admin/AdminSidebar.tsx:35)
-- [`frontend/src/components/admin/AdminMobileHeader.tsx`](../../frontend/src/components/admin/AdminMobileHeader.tsx:48)
+- `frontend/src/components/admin/AdminSidebar.tsx`
+- `frontend/src/components/admin/AdminMobileHeader.tsx`
 
 **Änderung:** Link zu `/admin/prerequisites` aus Navigation entfernt (Kommentar: "Prerequisites managed directly in module detail pages")
 
@@ -104,9 +104,9 @@ const headers: Record<string, string> = {
 ### ✅ Fix 5: Premium-Erklärungstext (BF-03 UX-Teil)
 
 **Dateien:**
-- [`frontend/messages/de.json`](../../frontend/messages/de.json:655)
-- [`frontend/messages/en.json`](../../frontend/messages/en.json:655)
-- [`frontend/src/app/[locale]/admin/users/[id]/page.tsx`](../../frontend/src/app/[locale]/admin/users/[id]/page.tsx:222)
+- `frontend/messages/de.json`
+- `frontend/messages/en.json`
+- `frontend/src/app/[locale]/admin/users/[id]/page.tsx`
 
 **Änderung:**
 - Neuer i18n-Key: `togglePremiumDesc` = "Premium-Status (aktuell keine Features, Vorbereitung für Sprint 6+)"
@@ -120,8 +120,8 @@ const headers: Record<string, string> = {
 ### ✅ Fix 6: Fehlender i18n-Key in Admin-Navigation (Darstellungs-Bug)
 
 **Dateien:**
-- [`frontend/messages/de.json`](../../frontend/messages/de.json)
-- [`frontend/messages/en.json`](../../frontend/messages/en.json)
+- `frontend/messages/de.json`
+- `frontend/messages/en.json`
 
 **Änderung:**
 - Den Key `admin.nav.title` hinzugefügt, da die Navigation ansonsten den rohen Key anzeigte.
